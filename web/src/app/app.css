@@ -183,7 +183,6 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  cursor: pointer;
 }
 .filter-chips button.active {
   color: var(--text);
