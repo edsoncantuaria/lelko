@@ -374,7 +374,7 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
       param(c),
       me.firmId,
     );
-    if (!row) throw new HttpError(404, "Não encontrei esse documento.");
+    if (!row) throw new HttpError(404, "Documento não encontrado.");
     return c.json(row);
   });
 

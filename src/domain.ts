@@ -82,7 +82,7 @@ export interface ObligationTemplate {
 }
 
 /** Catálogo por regime. Vencimento em dia útil é conferido por quem entrega;
- *  aqui eu gero a data-base do calendário federal mais comum. */
+ *  aqui fica a data-base do calendário federal mais comum. */
 export const OBLIGATIONS_BY_REGIME: Record<Regime, ObligationTemplate[]> = {
   mei: [
     { code: "DAS-MEI", name: "DAS-MEI", dueMonthOffset: 1, dueDay: 20 },

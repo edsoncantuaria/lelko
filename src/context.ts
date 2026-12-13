@@ -74,10 +74,7 @@ export function createContext(deps: AppDeps) {
       firmId,
     );
     if (!row)
-      throw new HttpError(
-        404,
-        "Não encontrei esse registro no seu escritório.",
-      );
+      throw new HttpError(404, "Registro não encontrado neste escritório.");
   };
   return {
     deps,

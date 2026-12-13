@@ -110,7 +110,7 @@ export const STRINGS: Record<Lang, Record<string, string>> = {
       "Clients by tax regime, obligations for each period, documents, tasks, clearance certificates, digital certificates and fees without missing a deadline.",
     login: "Sign in",
     register: "Create firm",
-    forgot: "Forgot password",
+    forgot: "Recover password",
     email: "E-mail",
     password: "Password",
     name: "Name",
