@@ -285,6 +285,7 @@ export class App implements OnInit {
     const [y, m] = this.competence.split("-").map(Number);
     const d = new Date(Date.UTC(y, m - 1 + delta, 1));
     this.competence = d.toISOString().slice(0, 7);
+    this.calendarMonth = this.competence;
   }
   shiftCalendar(delta: number): void {
     const [y, m] = this.calendarMonth.split("-").map(Number);
@@ -347,6 +348,35 @@ export class App implements OnInit {
           String(o["name"]).toLowerCase().includes(q) ||
           String(o["code"]).toLowerCase().includes(q)),
     );
+  }
+  get obligationGroups(): {
+    client: string;
+    done: number;
+    total: number;
+    pct: number;
+    rows: Row[];
+  }[] {
+    const groups = new Map<string, Row[]>();
+    for (const o of this.competenceObligations) {
+      const key = String(o["clientName"] ?? "—");
+      groups.set(key, [...(groups.get(key) ?? []), o]);
+    }
+    return [...groups.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([client, rows]) => {
+        const done = rows.filter((o) =>
+          ["entregue", "entregue_atrasada", "dispensada"].includes(
+            String(o["state"]),
+          ),
+        ).length;
+        return {
+          client,
+          done,
+          total: rows.length,
+          pct: rows.length ? Math.round((done / rows.length) * 100) : 0,
+          rows,
+        };
+      });
   }
   get filteredClients(): Row[] {
     const q = this.search.toLowerCase();

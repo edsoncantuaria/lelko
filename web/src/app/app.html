@@ -216,9 +216,29 @@
       <button type="button" class="btn small" (click)="generateObligations()">
         {{ t["generate"] }}
       </button>
-      <button type="button" class="btn small" (click)="sendReminders()">
-        {{ t["remind"] }}
-      </button>
+      <span class="menu-wrap">
+        <button
+          type="button"
+          class="btn small"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="openPicker === 'comp-actions'"
+          aria-label="…"
+          (click)="openPicker = openPicker === 'comp-actions' ? '' : 'comp-actions'"
+        >
+          …
+        </button>
+        @if (openPicker === "comp-actions") {
+        <span class="menu-pop" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            (click)="openPicker = ''; sendReminders()"
+          >
+            {{ t["remind"] }}
+          </button>
+        </span>
+        }
+      </span>
     </div>
   </div>
 </header>
@@ -247,15 +267,6 @@
   </div>
   <div class="calendar-layout">
     <section class="calendar">
-      <div class="calendar-head">
-        <button type="button" class="btn small" (click)="shiftCalendar(-1)">
-          ‹
-        </button>
-        <span class="month">{{ competenceLabel(calendarMonth) }}</span>
-        <button type="button" class="btn small" (click)="shiftCalendar(1)">
-          ›
-        </button>
-      </div>
       <div class="weekdays">
         @for (label of weekdayLabels; track $index) {
         <div>{{ label }}</div>
@@ -551,9 +562,6 @@
       [placeholder]="t['search']"
       [(ngModel)]="search"
     />
-    <button type="button" class="btn" (click)="generateObligations()">
-      {{ t["generate"] }}
-    </button>
     <button type="button" class="btn primary" (click)="newObligation()">
       Eu lanço uma obrigação
     </button>
@@ -573,7 +581,17 @@
         </tr>
       </thead>
       <tbody>
-        @for (obligation of competenceObligations; track obligation["id"]) {
+        @for (group of obligationGroups; track group.client) {
+        <tr class="group-row">
+          <td colspan="8">
+            <strong>{{ group.client }}</strong>
+            <span class="muted"> · {{ group.done }}/{{ group.total }}</span>
+            <span class="progress" aria-hidden="true"
+              ><i [style.width.%]="group.pct"></i
+            ></span>
+          </td>
+        </tr>
+        @for (obligation of group.rows; track obligation["id"]) {
         <tr>
           <td class="num">{{ date(obligation["dueDate"]) }}</td>
           <td>
@@ -610,27 +628,51 @@
             >
           </td>
           <td style="white-space: nowrap">
-            <button
-              type="button"
-              class="btn small"
-              (click)="editObligation(obligation)"
-            >
-              Eu atualizo
-            </button>
-            <button
-              type="button"
-              class="btn small danger"
-              (click)="confirmDelete('Eu removo esta obrigação?', '/api/obligations/' + obligation['id'])"
-            >
-              Eu removo
-            </button>
+            <span class="menu-wrap">
+              <button
+                type="button"
+                class="btn small"
+                aria-haspopup="menu"
+                aria-label="…"
+                [attr.aria-expanded]="openPicker === 'obl-' + obligation['id']"
+                (click)="openPicker = openPicker === 'obl-' + obligation['id'] ? '' : 'obl-' + obligation['id']"
+              >
+                …
+              </button>
+              @if (openPicker === 'obl-' + obligation['id']) {
+              <span class="menu-pop" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="openPicker = ''; editObligation(obligation)"
+                >
+                  Eu atualizo
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="danger"
+                  (click)="openPicker = ''; confirmDelete('Eu removo esta obrigação?', '/api/obligations/' + obligation['id'])"
+                >
+                  Eu removo
+                </button>
+              </span>
+              }
+            </span>
           </td>
         </tr>
-        } @empty {
+        } } @empty {
         <tr>
           <td colspan="8" class="empty">
             Nenhuma obrigação nesta competência. Eu gero pelo regime dos meus
             clientes.
+            <button
+              type="button"
+              class="btn small primary"
+              (click)="generateObligations()"
+            >
+              {{ t["generate"] }}
+            </button>
           </td>
         </tr>
         }
