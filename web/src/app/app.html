@@ -12,17 +12,42 @@
   <div class="lang-picker">
     <button
       type="button"
-      class="btn small"
+      class="lang-btn"
+      [attr.aria-label]="t['language'] + ': ' + currentLang.name"
+      [title]="currentLang.name"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="openPicker === 'lang'"
       (click)="openPicker = openPicker === 'lang' ? '' : 'lang'"
     >
-      {{ lang === "pt" ? "Português" : lang === "en" ? "English" : "Español" }}
-      ▾
+      <img
+        class="lang-flag"
+        [src]="currentLang.flag"
+        alt=""
+        aria-hidden="true"
+      />
+      <span>{{ currentLang.code }}</span>
+      <span aria-hidden="true" class="lang-chev">▾</span>
     </button>
     @if (openPicker === "lang") {
-    <div class="picker-list">
-      <button type="button" (click)="setLang('pt')">Português</button>
-      <button type="button" (click)="setLang('en')">English</button>
-      <button type="button" (click)="setLang('es')">Español</button>
+    <div class="lang-menu" role="listbox" [attr.aria-label]="t['language']">
+      @for (o of langOptions; track o.value) {
+      <button
+        type="button"
+        role="option"
+        [attr.aria-selected]="o.value === lang"
+        [attr.aria-label]="o.name"
+        [title]="o.name"
+        class="lang-opt"
+        [class.active]="o.value === lang"
+        (click)="setLang(o.value)"
+      >
+        <img class="lang-flag" [src]="o.flag" alt="" aria-hidden="true" />
+        <span>{{ o.code }}</span>
+        @if (o.value === lang) {
+        <span aria-hidden="true" class="lang-check">✓</span>
+        }
+      </button>
+      }
     </div>
     }
   </div>

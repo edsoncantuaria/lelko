@@ -36,6 +36,36 @@ export class App implements OnInit {
     setTimeout(() => this.refresh(), 0);
   }
   lang: Lang = "pt";
+  readonly langOptions: {
+    value: Lang;
+    code: string;
+    name: string;
+    flag: string;
+  }[] = [
+    {
+      value: "pt",
+      code: "PT",
+      name: "Português (Brasil)",
+      flag: "assets/flags/br.svg",
+    },
+    {
+      value: "en",
+      code: "EN",
+      name: "English (United States)",
+      flag: "assets/flags/us.svg",
+    },
+    {
+      value: "es",
+      code: "ES",
+      name: "Español (España)",
+      flag: "assets/flags/es.svg",
+    },
+  ];
+  get currentLang() {
+    return (
+      this.langOptions.find((o) => o.value === this.lang) ?? this.langOptions[0]
+    );
+  }
   me: Row | null = null;
   loading = true;
   authMode: "login" | "register" | "forgot" | "reset" = "login";

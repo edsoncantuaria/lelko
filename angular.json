@@ -29,7 +29,13 @@
           },
           "defaultConfiguration": "production",
           "options": {
-            "assets": [],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "web/src/assets",
+                "output": "assets"
+              }
+            ],
             "browser": "web/src/main.ts",
             "outputPath": "dist-web",
             "styles": [
