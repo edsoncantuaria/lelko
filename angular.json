@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "newProjectRoot": "projects",
+  "projects": {
+    "brivra": {
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "configurations": {
+            "development": {
+              "optimization": false
+            },
+            "production": {
+              "budgets": [
+                {
+                  "maximumError": "2mb",
+                  "maximumWarning": "1mb",
+                  "type": "initial"
+                },
+                {
+                  "maximumError": "64kb",
+                  "maximumWarning": "32kb",
+                  "type": "anyComponentStyle"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none"
+            }
+          },
+          "defaultConfiguration": "production",
+          "options": {
+            "assets": [],
+            "browser": "web/src/main.ts",
+            "outputPath": "dist-web",
+            "styles": [
+              "web/src/styles.css"
+            ],
+            "tsConfig": "web/tsconfig.json",
+            "index": "web/src/index.html"
+          }
+        }
+      },
+      "prefix": "app",
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "web/src"
+    }
+  },
+  "version": 1
+}
