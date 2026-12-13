@@ -1,17 +1,17 @@
 # Brivra
 
-Eu administro o meu escritório de contabilidade: clientes por regime tributário, obrigações e vencimentos por competência, documentos, tarefas, honorários, certidões e certificados digitais em um só calendário.
+Escritório de contabilidade: clientes por regime tributário, obrigações e vencimentos por competência, documentos, tarefas, honorários, certidões e certificados digitais em um só calendário.
 
 [English](README.en.md) · [Español](README.es.md) · [Português](README.pt-BR.md)
 
-![Meu calendário de vencimentos](capturas/calendario-1440.png)
-![Meus clientes e certificados](capturas/clientes-1440.png)
-![Minhas obrigações da competência](capturas/obrigacoes-1440.png)
-![Meu relatório de entregas](capturas/relatorio-1440.png)
+![Calendário de vencimentos](capturas/calendario-1440.png)
+![Clientes e certificados](capturas/clientes-1440.png)
+![Obrigações da competência](capturas/obrigacoes-1440.png)
+![Relatório de entregas](capturas/relatorio-1440.png)
 
-## O que eu faço aqui
+## Funcionalidades
 
-- **Clientes** com logo, regime tributário (MEI, Simples Nacional, lucro presumido, lucro real), responsável no escritório, contato com foto e certificado digital com alerta de validade. Eu guardo só os metadados do certificado — nunca a senha dele.
+- **Clientes** com logo, regime tributário (MEI, Simples Nacional, lucro presumido, lucro real), responsável no escritório, contato com foto e certificado digital com alerta de validade. Só os metadados do certificado ficam guardados — nunca a senha dele.
 - **Obrigações fiscais** geradas por competência e regime: DAS/DAS-MEI, DCTFWeb, folha e eSocial, EFD-Reinf, FGTS Digital, EFD Contribuições, EFD ICMS/IPI, IRPJ/CSLL, DEFIS, DASN-SIMEI, SPED ECD e ECF, com vencimento, responsável, protocolo e situação (pendente, em andamento, entregue, entregue atrasada, atrasada, dispensada). Gerar de novo não duplica.
 - **Calendário de vencimentos** do mês com o painel do dia, alertas de certidões e certificados vencendo, e lembrete por e-mail (SMTP).
 - **Documentos** por cliente e competência, com categoria, busca e download.
@@ -20,13 +20,13 @@ Eu administro o meu escritório de contabilidade: clientes por regime tributári
 - **Certidões negativas** (federal, estadual, municipal, FGTS, trabalhista, falência) com validade, alerta e arquivo.
 - **Relatório de entregas** por período, cliente e responsável, com honorários e validades.
 - **Planos** com limite de clientes e usuários e cobrança Pix, Stripe ou Mercado Pago de 1 a 12x, com pagamento parcial e webhook assinado.
-- Interface em português, inglês e espanhol, em primeira pessoa, com componentes próprios (sem UI nativa visível) e barra inferior no celular.
+- Interface em português, inglês e espanhol, com componentes próprios (sem UI nativa visível) e barra inferior no celular.
 
 ## Stack
 
 Angular 20 (TypeScript) + Hono + `node:sqlite`, Vitest e Playwright. Sem serviço externo obrigatório: e-mail e pagamento são configurados por variáveis de ambiente e, sem configuração, a operação falha com erro claro — nunca com modo de demonstração.
 
-## Como eu rodo
+## Como rodar
 
 Requer Node.js 22.5 ou mais novo.
 

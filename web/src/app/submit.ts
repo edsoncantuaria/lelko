@@ -103,7 +103,7 @@ export async function submitModal(host: App): Promise<void> {
     }
     host.modal = null;
     await host.reloadAll();
-    host.showToast(host.lang === "pt" ? "Eu salvei." : "OK");
+    host.showToast(host.lang === "pt" ? "Salvo." : "OK");
   });
 }
 

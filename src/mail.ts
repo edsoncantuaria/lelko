@@ -25,7 +25,7 @@ export function makeSender(env: MailEnv): SendMail {
     if (!env.host || !env.from)
       throw new HttpError(
         503,
-        "Meu e-mail não está configurado: defina SMTP_HOST e SMTP_FROM para eu enviar.",
+        "E-mail não configurado: defina SMTP_HOST e SMTP_FROM para enviar.",
       );
     const transport = nodemailer.createTransport({
       host: env.host,

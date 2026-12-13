@@ -103,7 +103,7 @@ export async function createCharge(
   if (input.amountCents > input.maxCents)
     throw new HttpError(
       400,
-      "Eu não cobro mais do que o valor do plano escolhido.",
+      "Cobrança maior do que o valor do plano escolhido não é aceita.",
     );
   const chargeId = id("chg");
   let checkoutUrl = "";
@@ -111,7 +111,7 @@ export async function createCharge(
   let externalId = "";
   if (input.provider === "pix") {
     if (!env.pixKey)
-      throw new HttpError(503, "Meu Pix não está configurado: falta PIX_KEY.");
+      throw new HttpError(503, "Pix não configurado: falta PIX_KEY.");
     code = pixCode(
       env.pixKey,
       input.firmName,
@@ -123,7 +123,7 @@ export async function createCharge(
     if (!env.stripeKey)
       throw new HttpError(
         503,
-        "Minha Stripe não está configurada: falta STRIPE_SECRET_KEY.",
+        "Stripe não configurada: falta STRIPE_SECRET_KEY.",
       );
     const form = new URLSearchParams({
       mode: "payment",
@@ -156,7 +156,7 @@ export async function createCharge(
     if (!env.mercadoPagoToken)
       throw new HttpError(
         503,
-        "Meu Mercado Pago não está configurado: falta MERCADOPAGO_ACCESS_TOKEN.",
+        "Mercado Pago não configurado: falta MERCADOPAGO_ACCESS_TOKEN.",
       );
     const res = await fetchFn(
       "https://api.mercadopago.com/checkout/preferences",

@@ -132,7 +132,7 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
     )
       throw new HttpError(
         409,
-        "Já tenho essa obrigação para esse cliente nessa competência.",
+        "Essa obrigação já existe para esse cliente nessa competência.",
       );
     const obligationId = id("obr");
     db.run(
@@ -350,7 +350,7 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
     own("clients", input.clientId, me.firmId);
     validateAttachment(input.data, input.name);
     if (!input.data)
-      throw new HttpError(400, "Eu preciso do arquivo do documento.");
+      throw new HttpError(400, "Informe o arquivo do documento.");
     const documentId = id("doc");
     db.run(
       `INSERT INTO documents (id, firm_id, client_id, competence, category, name, data, created_at)
@@ -447,7 +447,7 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
       me.firmId,
     );
     if (!row || !row.data)
-      throw new HttpError(404, "Não tenho arquivo nessa certidão.");
+      throw new HttpError(404, "Sem arquivo nessa certidão.");
     return c.json(row);
   });
 

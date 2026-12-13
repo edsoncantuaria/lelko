@@ -35,17 +35,17 @@ try {
   });
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.screenshot({ path: "capturas/landing-1440.png" });
-  await page.getByLabel("Meu e-mail").fill("capturas@brivra.example.com");
-  await page.getByLabel("Minha senha").fill("brivra-exemplo-2026");
-  await page.getByRole("button", { name: "Eu entro", exact: true }).click();
-  await page.getByRole("heading", { name: "Meu calendário" }).waitFor();
+  await page.getByLabel("E-mail").fill("capturas@brivra.example.com");
+  await page.getByLabel("Senha").fill("brivra-exemplo-2026");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.getByRole("heading", { name: "Calendário" }).waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({ path: "capturas/calendario-1440.png" });
   for (const [nav, file] of [
-    ["Meus clientes", "clientes"],
-    ["Minhas obrigações", "obrigacoes"],
-    ["Meus honorários", "honorarios"],
-    ["Meu relatório", "relatorio"],
+    ["Clientes", "clientes"],
+    ["Obrigações", "obrigacoes"],
+    ["Honorários", "honorarios"],
+    ["Relatório", "relatorio"],
   ]) {
     await page.getByRole("button", { name: nav }).first().click();
     await page.waitForTimeout(400);

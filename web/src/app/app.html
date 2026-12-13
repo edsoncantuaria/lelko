@@ -341,8 +341,7 @@
   @if (alerts.length) {
   <section class="panel alerts">
     <h2>
-      {{ lang === "pt" ? "Meus alertas de validade" : t["expiringCertificates"]
-      }}
+      {{ lang === "pt" ? "Alertas de validade" : t["expiringCertificates"] }}
     </h2>
     <div class="table-wrap" style="border: 0">
       <table>
@@ -392,10 +391,10 @@
       [(ngModel)]="search"
     />
     <button type="button" class="btn" (click)="newCertificate()">
-      Eu registro um certificado
+      Registrar certificado
     </button>
     <button type="button" class="btn primary" (click)="newClient()">
-      Eu cadastro um cliente
+      Cadastrar cliente
     </button>
   </div>
   <div class="table-wrap">
@@ -460,14 +459,14 @@
               class="btn small"
               (click)="editClient(client)"
             >
-              Eu edito
+              Editar
             </button>
           </td>
         </tr>
         } @empty {
         <tr>
           <td colspan="7" class="empty">
-            Nenhum cliente ainda. Eu cadastro o primeiro.
+            Nenhum cliente ainda. Cadastre o primeiro.
           </td>
         </tr>
         }
@@ -476,7 +475,7 @@
   </div>
   <section class="panel" style="margin-top: 14px">
     <h2>
-      Meus certificados digitais
+      Certificados digitais
       <span style="position: relative">
         <button
           type="button"
@@ -534,9 +533,9 @@
               <button
                 type="button"
                 class="btn small danger"
-                (click)="confirmDelete('Eu removo este certificado?', '/api/certificates/' + cert['id'])"
+                (click)="confirmDelete('Remover este certificado?', '/api/certificates/' + cert['id'])"
               >
-                Eu removo
+                Remover
               </button>
             </td>
           </tr>
@@ -563,7 +562,7 @@
       [(ngModel)]="search"
     />
     <button type="button" class="btn primary" (click)="newObligation()">
-      Eu lanço uma obrigação
+      Lançar obrigação
     </button>
   </div>
   <div class="table-wrap">
@@ -646,15 +645,15 @@
                   role="menuitem"
                   (click)="openPicker = ''; editObligation(obligation)"
                 >
-                  Eu atualizo
+                  Atualizar
                 </button>
                 <button
                   type="button"
                   role="menuitem"
                   class="danger"
-                  (click)="openPicker = ''; confirmDelete('Eu removo esta obrigação?', '/api/obligations/' + obligation['id'])"
+                  (click)="openPicker = ''; confirmDelete('Remover esta obrigação?', '/api/obligations/' + obligation['id'])"
                 >
-                  Eu removo
+                  Remover
                 </button>
               </span>
               }
@@ -664,8 +663,7 @@
         } } @empty {
         <tr>
           <td colspan="8" class="empty">
-            Nenhuma obrigação nesta competência. Eu gero pelo regime dos meus
-            clientes.
+            Nenhuma obrigação nesta competência. Gere pelo regime dos clientes.
             <button
               type="button"
               class="btn small primary"
@@ -687,7 +685,7 @@
     </div>
     <span class="spacer"></span>
     <button type="button" class="btn primary" (click)="newTask()">
-      Eu crio uma tarefa
+      Criar tarefa
     </button>
   </div>
   <div class="grid-2">
@@ -730,14 +728,14 @@
       }
       <div style="display: flex; gap: 8px; margin-top: 10px">
         <button type="button" class="btn small" (click)="newTask(task)">
-          Eu edito
+          Editar
         </button>
         <button
           type="button"
           class="btn small danger"
-          (click)="confirmDelete('Eu removo esta tarefa?', '/api/tasks/' + task['id'])"
+          (click)="confirmDelete('Remover esta tarefa?', '/api/tasks/' + task['id'])"
         >
-          Eu removo
+          Remover
         </button>
       </div>
     </section>
@@ -756,7 +754,7 @@
       [(ngModel)]="search"
     />
     <button type="button" class="btn primary" (click)="newDocument()">
-      Eu guardo um documento
+      Guardar documento
     </button>
   </div>
   <div class="table-wrap">
@@ -793,14 +791,14 @@
               class="btn small"
               (click)="download('documents', doc)"
             >
-              Eu baixo
+              Baixar
             </button>
             <button
               type="button"
               class="btn small danger"
-              (click)="confirmDelete('Eu removo este documento?', '/api/documents/' + doc['id'])"
+              (click)="confirmDelete('Remover este documento?', '/api/documents/' + doc['id'])"
             >
-              Eu removo
+              Remover
             </button>
           </td>
         </tr>
@@ -823,7 +821,7 @@
       {{ t["generateFees"] }}
     </button>
     <button type="button" class="btn primary" (click)="newContract()">
-      Eu defino um contrato
+      Definir contrato
     </button>
   </div>
   <div class="stat-row panel">
@@ -842,7 +840,7 @@
       </div>
     </div>
   </div>
-  <h2>Meus contratos mensais</h2>
+  <h2>Contratos mensais</h2>
   <div class="table-wrap" style="margin-bottom: 16px">
     <table>
       <thead>
@@ -880,14 +878,14 @@
               class="btn small"
               (click)="newContract(contract)"
             >
-              Eu edito
+              Editar
             </button>
             <button
               type="button"
               class="btn small"
               (click)="readjustContract(contract)"
             >
-              Eu reajusto
+              Reajustar
             </button>
           </td>
         </tr>
@@ -901,7 +899,7 @@
       </tbody>
     </table>
   </div>
-  <h2>Minhas cobranças</h2>
+  <h2>Cobranças</h2>
   <div class="table-wrap">
     <table>
       <thead>
@@ -944,7 +942,7 @@
           <td>
             @if (charge["balanceCents"]) {
             <button type="button" class="btn small" (click)="payFee(charge)">
-              Eu recebo
+              Receber
             </button>
             }
           </td>
@@ -962,7 +960,7 @@
     <div><h1>{{ t["certidoes"] }}</h1></div>
     <span class="spacer"></span>
     <button type="button" class="btn primary" (click)="newCertidao()">
-      Eu registro uma certidão
+      Registrar certidão
     </button>
   </div>
   <div class="table-wrap">
@@ -1010,15 +1008,15 @@
               class="btn small"
               (click)="download('certidoes', certidao)"
             >
-              Eu baixo
+              Baixar
             </button>
             }
             <button
               type="button"
               class="btn small danger"
-              (click)="confirmDelete('Eu removo esta certidão?', '/api/certidoes/' + certidao['id'])"
+              (click)="confirmDelete('Remover esta certidão?', '/api/certidoes/' + certidao['id'])"
             >
-              Eu removo
+              Remover
             </button>
           </td>
         </tr>
@@ -1208,7 +1206,7 @@
       </div>
       }
       <div class="field" style="margin-top: 14px">
-        <label>Plano que eu quero</label>
+        <label>Plano</label>
         <div class="picker">
           <button
             type="button"
@@ -1312,7 +1310,7 @@
         @if (lastCharge["checkoutUrl"]) {
         <p>
           <a [href]="lastCharge['checkoutUrl']" target="_blank" rel="noopener"
-            >Eu abro o checkout</a
+            >Abrir checkout</a
           >
         </p>
         } @if (lastCharge["pixCode"]) {
@@ -1374,7 +1372,7 @@
             ></span
           >
           <button type="button" class="btn small" (click)="editUser(user)">
-            Eu edito
+            Editar
           </button>
         </div>
         }
@@ -1403,8 +1401,7 @@
     [class.active]="view === item.key"
     (click)="view = item.key; moreOpen = false; search = ''"
   >
-    {{ item.label.replace("Meu ", "").replace("Minha ", "").replace("Meus ",
-    "").replace("Minhas ", "") }}
+    {{ item.label }}
   </button>
   }
   <button
@@ -1478,7 +1475,7 @@
         </span>
         }
         <label class="btn small" [attr.for]="'file-' + field.key"
-          >Eu escolho a imagem</label
+          >Escolher imagem</label
         >
         <input
           [id]="'file-' + field.key"
@@ -1493,14 +1490,14 @@
           class="btn small danger"
           (click)="form[field.key] = ''"
         >
-          Eu removo
+          Remover
         </button>
         }
       </div>
       } @else if (field.type === "file") {
       <div class="photo-field">
         <label class="btn small" [attr.for]="'file-' + field.key"
-          >Eu escolho o arquivo</label
+          >Escolher arquivo</label
         >
         <input
           [id]="'file-' + field.key"
@@ -1518,7 +1515,7 @@
           class="btn small danger"
           (click)="form[field.key] = ''; form[field.key + 'Name'] = ''"
         >
-          Eu removo
+          Remover
         </button>
         }
       </div>
@@ -1548,7 +1545,7 @@
     </div>
     } @if (modal.kind === "task") {
     <div class="field">
-      <label>Meu checklist</label>
+      <label>Checklist</label>
       @for (item of checklist; track $index) {
       <div class="check-item">
         <button
@@ -1566,14 +1563,14 @@
           class="btn small danger"
           (click)="checklist.splice($index, 1)"
         >
-          Eu removo
+          Remover
         </button>
       </div>
       }
       <div style="display: flex; gap: 8px; margin-top: 6px">
         <input
           class="input"
-          placeholder="Novo item do meu checklist"
+          placeholder="Novo item do checklist"
           [(ngModel)]="newChecklistLabel"
         />
         <button
@@ -1581,7 +1578,7 @@
           class="btn"
           (click)="newChecklistLabel.trim() && checklist.push({ label: newChecklistLabel.trim(), done: false }); newChecklistLabel = ''"
         >
-          Eu adiciono
+          Adicionar
         </button>
       </div>
     </div>
@@ -1611,7 +1608,7 @@
         {{ t["cancel"] }}
       </button>
       <button type="button" class="btn primary" (click)="runConfirm()">
-        Eu confirmo
+        Confirmar
       </button>
     </div>
   </div>

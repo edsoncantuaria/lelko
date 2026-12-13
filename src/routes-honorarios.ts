@@ -347,10 +347,10 @@ export function registerHonorarios(app: Hono, ctx: Context) {
       (r) => `- ${r.dueDate} · ${r.clientName} · ${r.name}`,
     );
     const text = lines.length
-      ? `Meus vencimentos até ${todaySP(limit)}:\n\n${lines.join("\n")}\n`
-      : "Não tenho vencimento aberto nos próximos 7 dias.\n";
+      ? `Vencimentos até ${todaySP(limit)}:\n\n${lines.join("\n")}\n`
+      : "Sem vencimento aberto nos próximos 7 dias.\n";
     for (const user of users)
-      await sendMail(user.email, "Meus vencimentos no Brivra", text);
+      await sendMail(user.email, "Vencimentos no Brivra", text);
     return c.json({ sent: users.length, obligations: rows.length });
   });
 

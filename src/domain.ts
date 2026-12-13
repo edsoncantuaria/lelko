@@ -32,9 +32,9 @@ export function splitInstallments(
   installments: number,
 ): number[] {
   if (!Number.isInteger(installments) || installments < 1 || installments > 12)
-    throw new HttpError(400, "Eu parcelo de 1 a 12 vezes.");
+    throw new HttpError(400, "Parcelamento de 1 a 12 vezes.");
   if (!Number.isInteger(amountCents) || amountCents < 100)
-    throw new HttpError(400, "Eu cobro a partir de R$ 1,00.");
+    throw new HttpError(400, "Cobrança a partir de R$ 1,00.");
   const base = Math.floor(amountCents / installments);
   const rest = amountCents - base * installments;
   return Array.from(
@@ -215,8 +215,7 @@ export function parseCompetence(competence: string): {
   month: number;
 } {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(competence);
-  if (!match)
-    throw new HttpError(400, "Minha competência é no formato AAAA-MM.");
+  if (!match) throw new HttpError(400, "A competência é no formato AAAA-MM.");
   return { year: Number(match[1]), month: Number(match[2]) };
 }
 

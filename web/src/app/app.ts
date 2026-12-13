@@ -198,7 +198,9 @@ export class App implements OnInit {
       else if (this.authMode === "forgot") {
         await this.api("/api/auth/forgot", "POST", { email: this.auth.email });
         this.showToast(
-          this.lang === "pt" ? "Se o e-mail existir, eu enviei o link." : "OK",
+          this.lang === "pt"
+            ? "Se o e-mail existir, o link foi enviado."
+            : "OK",
         );
         this.authMode = "login";
         return;

@@ -66,7 +66,7 @@ export function registerClientes(app: Hono, ctx: Context) {
     if (count >= plan.maxClients)
       throw new HttpError(
         403,
-        `Meu plano ${plan.name} aceita até ${plan.maxClients} clientes ativos. Troque de plano para eu cadastrar mais.`,
+        `O plano ${plan.name} aceita até ${plan.maxClients} clientes ativos. Troque de plano para cadastrar mais.`,
       );
     if (input.responsibleId) own("users", input.responsibleId, me.firmId);
     const clientId = id("cli");
@@ -229,12 +229,12 @@ export function registerClientes(app: Hono, ctx: Context) {
     if (count >= plan.maxUsers)
       throw new HttpError(
         403,
-        `Meu plano ${plan.name} aceita até ${plan.maxUsers} usuários ativos. Troque de plano para eu adicionar mais.`,
+        `O plano ${plan.name} aceita até ${plan.maxUsers} usuários ativos. Troque de plano para adicionar mais.`,
       );
     if (
       db.get("SELECT id FROM users WHERE email = ?", input.email.toLowerCase())
     )
-      throw new HttpError(409, "Já tenho uma conta com esse e-mail.");
+      throw new HttpError(409, "Já existe conta com esse e-mail.");
     const userId = id("usr");
     db.run(
       `INSERT INTO users (id, firm_id, name, email, password_hash, role, photo, created_at)

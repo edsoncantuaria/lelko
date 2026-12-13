@@ -1,17 +1,17 @@
 # Brivra
 
-Yo administro mi estudio contable: clientes por régimen tributario, obligaciones y vencimientos por período, documentos, tareas, honorarios, certificados de deuda y certificados digitales en un solo calendario.
+Estudio contable: clientes por régimen tributario, obligaciones y vencimientos por período, documentos, tareas, honorarios, certificados de deuda y certificados digitales en un solo calendario.
 
 [Português](README.pt-BR.md) · [English](README.en.md)
 
-![Mi calendario de vencimientos](capturas/calendario-1440.png)
-![Mis clientes y certificados](capturas/clientes-1440.png)
-![Mis obligaciones del período](capturas/obrigacoes-1440.png)
-![Mi informe de entregas](capturas/relatorio-1440.png)
+![Calendario de vencimientos](capturas/calendario-1440.png)
+![Clientes y certificados](capturas/clientes-1440.png)
+![Obligaciones del período](capturas/obrigacoes-1440.png)
+![Informe de entregas](capturas/relatorio-1440.png)
 
-## Qué hago aquí
+## Funcionalidades
 
-- **Clientes** con logo, régimen tributario brasileño (MEI, Simples Nacional, lucro presunto, lucro real), responsable del estudio, foto de contacto y certificado digital con alerta de validez. Guardo solo los metadatos del certificado — nunca su contraseña.
+- **Clientes** con logo, régimen tributario brasileño (MEI, Simples Nacional, lucro presunto, lucro real), responsable del estudio, foto de contacto y certificado digital con alerta de validez. Solo se guardan los metadatos del certificado — nunca su contraseña.
 - **Obligaciones fiscales** generadas por período y régimen: DAS/DAS-MEI, DCTFWeb, nómina y eSocial, EFD-Reinf, FGTS Digital, EFD Contribuições, EFD ICMS/IPI, IRPJ/CSLL, DEFIS, DASN-SIMEI, SPED ECD y ECF, con vencimiento, responsable, protocolo y situación. Generar de nuevo no duplica.
 - **Calendario de vencimientos** del mes con panel del día, alertas de validez y recordatorios por correo (SMTP).
 - **Documentos** por cliente y período, con categoría, búsqueda y descarga.
@@ -20,13 +20,13 @@ Yo administro mi estudio contable: clientes por régimen tributario, obligacione
 - **Certificados de deuda** (federal, estadual, municipal, FGTS, laboral, quiebra) con validez, alerta y archivo.
 - **Informe de entregas** por período, cliente y responsable, con honorarios y validades.
 - **Planes** con límite de clientes y usuarios y cobro Pix, Stripe o Mercado Pago de 1 a 12 cuotas, con pago parcial y webhook firmado.
-- Interfaz en portugués, inglés y español, en primera persona, con componentes propios (sin UI nativa visible) y barra inferior en el celular.
+- Interfaz en portugués, inglés y español, con componentes propios (sin UI nativa visible) y barra inferior en el celular.
 
 ## Stack
 
 Angular 20 (TypeScript) + Hono + `node:sqlite`, Vitest y Playwright. Correo y pagos se configuran por variables de entorno; sin configuración, la operación falla con un error claro — nunca un modo de demostración.
 
-## Cómo lo ejecuto
+## Cómo ejecutar
 
 Requiere Node.js 22.5 o más nuevo.
 

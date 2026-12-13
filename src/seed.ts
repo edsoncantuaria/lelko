@@ -221,11 +221,11 @@ export function seedDemo(db: Db, reset = false) {
       responsibleId,
       JSON.stringify([
         {
-          label: "Eu recebo os documentos do cliente",
+          label: "Receber os documentos do cliente",
           done: status !== "aberta",
         },
-        { label: "Eu confiro os valores", done: status === "concluida" },
-        { label: "Eu entrego e guardo o protocolo", done: false },
+        { label: "Conferir os valores", done: status === "concluida" },
+        { label: "Entregar e guardar o protocolo", done: false },
       ]),
       nowIso(),
     );

@@ -29,7 +29,7 @@ export interface FormHost {
 export function newClient(host: FormHost): void {
   host.openModal(
     "client",
-    host.lang === "pt" ? "Eu cadastro um cliente" : host.t["clients"],
+    host.lang === "pt" ? "Cadastrar cliente" : host.t["clients"],
     [
       { key: "logo", label: "Logo do cliente", type: "photo" },
       { key: "name", label: "Razão social / nome", type: "text" },
@@ -54,11 +54,11 @@ export function newClient(host: FormHost): void {
       { key: "contactName", label: "Responsável no cliente", type: "text" },
       {
         key: "responsibleId",
-        label: "Responsável no meu escritório",
+        label: "Responsável no escritório",
         type: "picker",
         options: host.userOptions(),
       },
-      { key: "notes", label: "Minhas observações", type: "textarea" },
+      { key: "notes", label: "Observações", type: "textarea" },
     ],
     { regime: "simples", responsibleId: "", logo: "", contactPhoto: "" },
   );
@@ -83,7 +83,7 @@ export function editClient(host: FormHost, client: Row): void {
 export function newCertificate(host: FormHost): void {
   host.openModal(
     "certificate",
-    "Eu registro um certificado digital",
+    "Registrar certificado digital",
     [
       {
         key: "clientId",
@@ -105,7 +105,7 @@ export function newCertificate(host: FormHost): void {
       { key: "holder", label: "Titular", type: "text" },
       { key: "issuedAt", label: "Emitido em (AAAA-MM-DD)", type: "date" },
       { key: "expiresAt", label: "Vence em (AAAA-MM-DD)", type: "date" },
-      { key: "notes", label: "Minhas observações", type: "textarea" },
+      { key: "notes", label: "Observações", type: "textarea" },
     ],
     { clientId: host.clientOptions()[0]?.value ?? "", kind: "A1" },
   );
@@ -135,7 +135,7 @@ export function editObligation(host: FormHost, obligation: Row): void {
       { key: "deliveredAt", label: "Entregue em (AAAA-MM-DD)", type: "date" },
       { key: "protocol", label: "Protocolo / recibo", type: "text" },
       { key: "amount", label: "Valor da guia (R$)", type: "money" },
-      { key: "notes", label: "Minhas observações", type: "textarea" },
+      { key: "notes", label: "Observações", type: "textarea" },
     ],
     {
       status: String(obligation["status"]),
@@ -151,7 +151,7 @@ export function editObligation(host: FormHost, obligation: Row): void {
 export function newObligation(host: FormHost): void {
   host.openModal(
     "obligation-new",
-    "Eu lanço uma obrigação avulsa",
+    "Lançar obrigação avulsa",
     [
       {
         key: "clientId",
@@ -170,7 +170,7 @@ export function newObligation(host: FormHost): void {
         options: host.userOptions(),
       },
       { key: "amount", label: "Valor da guia (R$)", type: "money" },
-      { key: "notes", label: "Minhas observações", type: "textarea" },
+      { key: "notes", label: "Observações", type: "textarea" },
     ],
     {
       clientId: host.clientOptions()[0]?.value ?? "",
@@ -187,9 +187,9 @@ export function newTask(
   host.checklist = task ? task.checklist.map((i) => ({ ...i })) : [];
   host.openModal(
     "task",
-    task ? "Eu edito minha tarefa" : "Eu crio uma tarefa",
+    task ? "Editar tarefa" : "Criar tarefa",
     [
-      { key: "title", label: "Minha tarefa", type: "text" },
+      { key: "title", label: "Tarefa", type: "text" },
       {
         key: "clientId",
         label: "Cliente",
@@ -213,7 +213,7 @@ export function newTask(
         type: "picker",
         options: host.userOptions(),
       },
-      { key: "notes", label: "Minhas observações", type: "textarea" },
+      { key: "notes", label: "Observações", type: "textarea" },
     ],
     {
       title: String(task?.["title"] ?? ""),
@@ -230,7 +230,7 @@ export function newTask(
 export function newDocument(host: FormHost): void {
   host.openModal(
     "document",
-    "Eu guardo um documento",
+    "Guardar documento",
     [
       {
         key: "clientId",
@@ -274,7 +274,7 @@ export function newDocument(host: FormHost): void {
 export function newCertidao(host: FormHost): void {
   host.openModal(
     "certidao",
-    "Eu registro uma certidão negativa",
+    "Registrar certidão negativa",
     [
       {
         key: "clientId",
@@ -311,7 +311,7 @@ export function newCertidao(host: FormHost): void {
 export function newContract(host: FormHost, contract?: Row): void {
   host.openModal(
     "contract",
-    "Meu contrato de honorários",
+    "Contrato de honorários",
     [
       {
         key: "clientId",
@@ -352,7 +352,7 @@ export function newContract(host: FormHost, contract?: Row): void {
 export function readjustContract(host: FormHost, contract: Row): void {
   host.openModal(
     "readjust",
-    `Eu reajusto os honorários de ${contract["clientName"]}`,
+    `Reajustar honorários de ${contract["clientName"]}`,
     [{ key: "percent", label: "Percentual de reajuste (%)", type: "number" }],
     { percent: String(contract["readjustPercent"] ?? 0) },
     String(contract["id"]),
@@ -361,8 +361,8 @@ export function readjustContract(host: FormHost, contract: Row): void {
 export function payFee(host: FormHost, charge: Row): void {
   host.openModal(
     "pay-fee",
-    `Eu recebo de ${charge["clientName"]}`,
-    [{ key: "amount", label: "Quanto eu recebi agora (R$)", type: "money" }],
+    `Receber de ${charge["clientName"]}`,
+    [{ key: "amount", label: "Valor recebido agora (R$)", type: "money" }],
     { amount: host.moneyInput(charge["balanceCents"]) },
     String(charge["id"]),
   );
@@ -394,7 +394,7 @@ export function newUser(host: FormHost): void {
 export function editUser(host: FormHost, user: Row): void {
   host.openModal(
     "user-edit",
-    "Eu edito a pessoa da minha equipe",
+    "Editar pessoa da equipe",
     [
       { key: "photo", label: "Foto da pessoa", type: "photo" },
       { key: "name", label: "Nome", type: "text" },
@@ -433,7 +433,7 @@ export function editFirm(host: FormHost): void {
     "firm",
     host.t["editFirm"],
     [
-      { key: "logo", label: "Logo do meu escritório", type: "photo" },
+      { key: "logo", label: "Logo do escritório", type: "photo" },
       { key: "name", label: "Nome do escritório", type: "text" },
       { key: "document", label: "CNPJ", type: "text" },
     ],

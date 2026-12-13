@@ -8,61 +8,55 @@ test("fluxo completo do escritório em 1440 e 390", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /vencimentos, minhas entregas/ }),
+    page.getByRole("heading", { name: /Vencimentos, entregas/ }),
   ).toBeVisible();
-  await page.getByLabel("Meu e-mail").fill("capturas@brivra.example.com");
-  await page.getByLabel("Minha senha").fill("brivra-exemplo-2026");
-  await page.getByRole("button", { name: "Eu entro", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Meu calendário" }),
-  ).toBeVisible();
+  await page.getByLabel("E-mail").fill("capturas@brivra.example.com");
+  await page.getByLabel("Senha").fill("brivra-exemplo-2026");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Calendário" })).toBeVisible();
   await expect(page.getByText("Vencimentos do dia").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Meus clientes" }).first().click();
+  await page.getByRole("button", { name: "Clientes" }).first().click();
   await expect(
     page.getByText("Padaria Trigo Exemplo LTDA").first(),
   ).toBeVisible();
-  await expect(
-    page.getByText("Meus certificados digitais").first(),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Eu cadastro um cliente" }).click();
+  await expect(page.getByText("Certificados digitais").first()).toBeVisible();
+  await page.getByRole("button", { name: "Cadastrar cliente" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByLabel("Razão social / nome").fill("Empresa E2E LTDA");
-  await page.getByRole("button", { name: "Eu salvo" }).click();
+  await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Empresa E2E LTDA").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Minhas obrigações" }).first().click();
+  await page.getByRole("button", { name: "Obrigações" }).first().click();
   await expect(page.getByText("DAS — Simples Nacional").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Minhas tarefas" }).first().click();
+  await page.getByRole("button", { name: "Tarefas" }).first().click();
   await expect(
     page.getByText("Fechar o faturamento do mês").first(),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Meus documentos" }).first().click();
+  await page.getByRole("button", { name: "Documentos" }).first().click();
   await expect(
     page.getByText("notas-de-saida-exemplo.pdf").first(),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Meus honorários" }).first().click();
-  await expect(page.getByText("Meus contratos mensais").first()).toBeVisible();
+  await page.getByRole("button", { name: "Honorários" }).first().click();
+  await expect(page.getByText("Contratos mensais").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Minhas certidões" }).first().click();
+  await page.getByRole("button", { name: "Certidões" }).first().click();
   await expect(page.getByText("CND-FEDERAL-1").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Meu relatório" }).first().click();
+  await page.getByRole("button", { name: "Relatório" }).first().click();
   await expect(page.getByText("Por cliente").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Meu plano" }).first().click();
-  await expect(page.getByText("Meu plano atual").first()).toBeVisible();
-  await page.getByRole("button", { name: "Eu gero a cobrança" }).click();
+  await page.getByRole("button", { name: "Plano" }).first().click();
+  await expect(page.getByText("Plano atual").first()).toBeVisible();
+  await page.getByRole("button", { name: "Gerar cobrança" }).click();
   await expect(page.getByText(/não está configurado/).first()).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "calendário" }).last().click();
-  await expect(
-    page.getByRole("heading", { name: "Meu calendário" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Calendário" })).toBeVisible();
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -

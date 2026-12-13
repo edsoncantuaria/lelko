@@ -9,7 +9,7 @@ export async function generateObligations(host: App): Promise<void> {
     await host.reloadAll();
     host.showToast(
       host.lang === "pt"
-        ? `Eu gerei ${out.created} obrigações para ${host.competenceLabel(host.competence)}.`
+        ? `${out.created} obrigações geradas para ${host.competenceLabel(host.competence)}.`
         : `${out.created}`,
     );
   });
@@ -22,7 +22,7 @@ export async function generateFees(host: App): Promise<void> {
     await host.reloadAll();
     host.showToast(
       host.lang === "pt"
-        ? `Eu gerei ${out.created} cobranças de honorários.`
+        ? `${out.created} cobranças de honorários geradas.`
         : `${out.created}`,
     );
   });
@@ -35,7 +35,7 @@ export async function sendReminders(host: App): Promise<void> {
     };
     host.showToast(
       host.lang === "pt"
-        ? `Eu enviei o lembrete para ${out.sent} pessoas (${out.obligations} vencimentos).`
+        ? `Lembrete enviado para ${out.sent} pessoas (${out.obligations} vencimentos).`
         : "OK",
     );
   });
