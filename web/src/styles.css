@@ -413,3 +413,57 @@ tbody tr:hover {
   color: var(--accent, #2563eb);
   font-size: 12px;
 }
+
+.menu-wrap {
+  position: relative;
+  display: inline-block;
+}
+.menu-pop {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  top: calc(100% + 4px);
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.menu-pop button {
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.menu-pop button:hover {
+  background: #f7f8fa;
+}
+.menu-pop .danger {
+  color: #b42318;
+}
+.group-row td {
+  background: #f7f8fa;
+  font-size: 13px;
+}
+.progress {
+  display: inline-block;
+  vertical-align: middle;
+  width: 120px;
+  height: 4px;
+  margin-left: 10px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent, #3f6212);
+}
