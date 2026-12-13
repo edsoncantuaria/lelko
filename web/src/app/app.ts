@@ -82,6 +82,93 @@ export class App implements OnInit {
   moreOpen = false;
   openPicker = "";
 
+  // Balancete de demonstração da landing: virar a folha por competência.
+  demoMonth = 0;
+  demoRows: {
+    client: string;
+    regime: string;
+    item: string;
+    due: string;
+    done: boolean;
+  }[][] = [
+    [
+      {
+        client: "Padaria Trigo Real",
+        regime: "Simples",
+        item: "DAS",
+        due: "20",
+        done: true,
+      },
+      {
+        client: "Clínica Vitta",
+        regime: "Presumido",
+        item: "DCTFWeb",
+        due: "15",
+        done: true,
+      },
+      {
+        client: "Transportes Vale",
+        regime: "Real",
+        item: "EFD-Contribuições",
+        due: "14",
+        done: false,
+      },
+      {
+        client: "Loja Mirante",
+        regime: "Simples",
+        item: "Honorários · parcial",
+        due: "10",
+        done: false,
+      },
+      {
+        client: "Oficina Central",
+        regime: "MEI",
+        item: "Certidão negativa",
+        due: "28",
+        done: true,
+      },
+    ],
+    [
+      {
+        client: "Padaria Trigo Real",
+        regime: "Simples",
+        item: "DAS",
+        due: "20",
+        done: false,
+      },
+      {
+        client: "Clínica Vitta",
+        regime: "Presumido",
+        item: "Folha · eSocial",
+        due: "07",
+        done: false,
+      },
+      {
+        client: "Transportes Vale",
+        regime: "Real",
+        item: "SPED Fiscal",
+        due: "25",
+        done: false,
+      },
+      {
+        client: "Loja Mirante",
+        regime: "Simples",
+        item: "Honorários · 2ª parcela",
+        due: "10",
+        done: false,
+      },
+      {
+        client: "Oficina Central",
+        regime: "MEI",
+        item: "Certificado digital · validade",
+        due: "30",
+        done: false,
+      },
+    ],
+  ];
+  get demoDone(): number {
+    return this.demoRows[this.demoMonth].filter((r) => r.done).length;
+  }
   clients: Row[] = [];
   obligations: Row[] = [];
   tasks: (Row & { checklist: ChecklistItem[] })[] = [];

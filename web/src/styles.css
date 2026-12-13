@@ -1,4 +1,4 @@
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/libre-franklin";
 
 * {
   box-sizing: border-box;
@@ -466,4 +466,34 @@ tbody tr:hover {
   display: block;
   height: 100%;
   background: var(--accent, #3f6212);
+}
+
+/* Diferenciação: o balancete aberto (papel quadriculado, fita de competência oliva) */
+:root {
+  --bg: #f4f3e4;
+  --surface: #fffdf2;
+  --border: #d8d9bd;
+  --text: #232a12;
+  --muted: #5d663f;
+  --accent: #3f6212;
+  --olive: #334d0e;
+  --olive-deep: #243607;
+  --paper-line: rgba(63, 98, 18, 0.14);
+}
+body {
+  font-family:
+    "Libre Franklin Variable", "Libre Franklin", system-ui, sans-serif;
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.btn.primary {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #f4f3e4;
+  font-weight: 700;
+}
+.btn.primary:hover {
+  background: var(--olive-deep);
 }

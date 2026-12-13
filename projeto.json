@@ -1,1 +1,27 @@
-{"anti_padrao":["coluna de navegação à direita","rail estreito de ícones","sidebar larga com grupos","fundo tingido pastel","tile ou carimbo decorativo","hero em 2 colunas"],"campo":"neutro enterprise #F7F8FA/branco com acento oliva matiz 84 só em filete, link, foco e ponto de status","descricao":"Escritório de contabilidade: clientes por regime tributário, obrigações e vencimentos por competência, documentos, tarefas, honorários, certidões e certificados digitais.","fontes":["Inter"],"forma":"calendário mensal de vencimentos com régua de competência no topo, raio 5, filete oliva de 2px no dia selecionado e no item ativo, logo de colunas de balancete em linha fina","layout":"Forma: calendário mensal de vencimentos com régua de competência, raio 5, filete oliva de 2px, logo de colunas de balancete; Navegação: topbar branca textual com faixa de competência que vira barra inferior com Mais no celular, tela principal é o calendário do mês com painel do dia; Anti-padrão: coluna à direita, rail de ícones, sidebar larga, fundo tingido, tile/carimbo, hero em 2 colunas; Campo: neutro enterprise #F7F8FA/branco, acento oliva matiz 84 só em filete, link, foco e ponto; escritório de contabilidade em Angular 20 + Hono + node:sqlite, clientes com logo e regime, obrigações por competência geradas por regime, documentos, tarefas com checklist, honorários com inadimplência e reajuste, certidões e certificados com alerta de validade, cobrança Pix/Stripe/Mercado Pago 1-12x parcial com webhook assinado, lembrete SMTP; animação-assinatura: filete oliva assenta sob o dia selecionado e no item ativo, reduced-motion troca direto","navegacao":"topbar branca com navegação textual e faixa de competência que vira barra inferior com Mais no celular; tela principal é o calendário de vencimentos do mês com o painel do dia ao lado","nome":"Brivra","paleta":["#F7F8FA fundo","#FFFFFF superficie","#E3E6EA borda","#1A1D21 texto-e-botao-primario","#5F6B7A texto-secundario","#3F6212 acento-oliva-fino"],"slug":"brivra"}
+{
+  "anti_padrao": [
+    "calendário como metáfora da landing (Dia 20)",
+    "fundo neutro enterprise com filete fino",
+    "Inter como fonte principal",
+    "hero em 2 colunas com screenshot",
+    "grade de cards iguais",
+    "kanban genérico"
+  ],
+  "campo": "papel quadriculado claro #F4F3E4 dominante com grade oliva fina e fita/topbar oliva estrutural #334D0E",
+  "descricao": "Escritório de contabilidade: clientes por regime tributário, obrigações e vencimentos por competência, documentos, tarefas, honorários, certidões e certificados digitais.",
+  "fontes": [
+    "Libre Franklin Variable"
+  ],
+  "forma": "balancete aberto em papel quadriculado com colunas Cliente/Regime/Obrigação/Vencimento/Estado, fita de competência oliva e linha entregue riscada com visto",
+  "layout": "Forma: balancete aberto em papel quadriculado com colunas de livro-caixa e fita de competência; Navegação: virar a folha por competência na landing, topbar oliva/barra inferior no app; Anti-padrão: calendário-hero do Dia 20, neutro enterprise, Inter, hero 2 colunas, cards iguais, kanban; Campo: papel quadriculado #F4F3E4 com oliva estrutural #334D0E; escritório de contabilidade em Angular 20 + Hono + node:sqlite, clientes por regime, obrigações por competência, documentos, tarefas, honorários, certidões e certificados; animação-assinatura: linha entregue risca e assenta com visto e a fita de competência muda de folha, reduced-motion troca direto",
+  "navegacao": "na landing, virar a folha do balancete por competência (anterior/próxima) e tocar nas linhas para marcar entrega; no app, topbar oliva textual com faixa de competência que vira barra inferior no celular",
+  "nome": "Brivra",
+  "paleta": [
+    "#F4F3E4 papel quadriculado de livro-caixa (campo)",
+    "#334D0E oliva estrutural (fita de competência, topbar e ação)",
+    "#FFFDF2 folha do balancete",
+    "#232A12 tinta oliva escura",
+    "#5D663F texto secundário"
+  ],
+  "slug": "brivra"
+}

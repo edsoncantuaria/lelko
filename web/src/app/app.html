@@ -64,18 +64,69 @@
     <ng-container *ngTemplateOutlet="langPicker"></ng-container>
   </header>
   <section class="hero">
+    <p class="eyebrow">{{ t["ledgerEyebrow"] }}</p>
     <h1>{{ t["hero"] }}</h1>
     <p>{{ t["heroSub"] }}</p>
   </section>
   <div class="landing-grid">
-    <section>
-      <h2>{{ t["features"] }}</h2>
-      @for (feature of [t["f1"], t["f2"], t["f3"], t["f4"]]; track $index) {
-      <div class="feature">
-        <span class="index">0{{ $index + 1 }}</span>
-        <span>{{ feature }}</span>
+    <section class="ledger" [attr.aria-label]="t['ledgerTitle']">
+      <div class="ledger-tape">
+        <button
+          type="button"
+          class="tape-btn"
+          [attr.aria-label]="t['ledgerPrev']"
+          [disabled]="demoMonth === 0"
+          (click)="demoMonth = 0"
+        >
+          ←
+        </button>
+        <span class="tape-label">
+          {{ t["ledgerTitle"] }} {{ demoMonth === 0 ? "12/2026" : "01/2027" }} ·
+          {{ demoDone }}/{{ demoRows[demoMonth].length }} {{ t["ledgerDone"] }}
+          <span class="demo-tag">{{ t["ledgerDemo"] }}</span>
+        </span>
+        <button
+          type="button"
+          class="tape-btn"
+          [attr.aria-label]="t['ledgerNext']"
+          [disabled]="demoMonth === 1"
+          (click)="demoMonth = 1"
+        >
+          →
+        </button>
       </div>
+      <div class="ledger-head" aria-hidden="true">
+        <span>{{ t["ledgerClient"] }}</span>
+        <span>{{ t["ledgerItem"] }}</span>
+        <span>{{ t["ledgerDue"] }}</span>
+        <span></span>
+      </div>
+      @for (row of demoRows[demoMonth]; track row.client + row.item) {
+      <button
+        type="button"
+        class="ledger-row"
+        [class.done]="row.done"
+        (click)="row.done = !row.done"
+      >
+        <span class="ledger-client">
+          <b>{{ row.client }}</b><small>{{ row.regime }}</small>
+        </span>
+        <span class="ledger-item">{{ row.item }}</span>
+        <span class="ledger-due num">{{ row.due }}</span>
+        <span class="ledger-state">
+          {{ row.done ? "✓ " + t["ledgerDone"] : "◐ " + t["ledgerOpen"] }}
+        </span>
+      </button>
       }
+      <p class="ledger-hint">{{ t["ledgerHint"] }}</p>
+      <div class="ledger-features">
+        @for (feature of [t["f1"], t["f2"], t["f3"], t["f4"]]; track $index) {
+        <div class="feature">
+          <span class="index">0{{ $index + 1 }}</span>
+          <span>{{ feature }}</span>
+        </div>
+        }
+      </div>
     </section>
     <section class="auth-panel">
       <h2>
