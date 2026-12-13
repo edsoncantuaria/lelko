@@ -213,9 +213,6 @@
         >
         }
       </span>
-      <button type="button" class="btn small" (click)="generateObligations()">
-        {{ t["generate"] }}
-      </button>
       <span class="menu-wrap">
         <button
           type="button"
@@ -236,6 +233,13 @@
           >
             {{ t["remind"] }}
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            (click)="openPicker = ''; generateObligations()"
+          >
+            {{ t["generate"] }}
+          </button>
         </span>
         }
       </span>
@@ -248,7 +252,10 @@
   <div class="page-head">
     <div>
       <h1>{{ t["calendar"] }}</h1>
-      <div class="sub">{{ me["firmName"] }} · {{ me["name"] }}</div>
+      <div class="sub">
+        {{ firmLabel() }} · {{ me["name"] }} @if (firmDemo()) {
+        <span class="badge-demo">{{ t["demoData"] }}</span> }
+      </div>
     </div>
     <span style="position: relative">
       <button
@@ -289,14 +296,35 @@
               >{{ day.count }} {{ lang === "pt" ? "vencimentos" : "" }}</span
             >
           </span>
+          } @if (day.alerts) {
+          <span class="due-count">
+            <span class="dot warn"></span>
+            <span>{{ day.alerts }} {{ t["expiring"] }}</span>
+          </span>
           }
         </button>
         }
       </div>
     </section>
-    <aside class="panel day-panel">
-      <h2>{{ t["dueDay"] }} · {{ date(selectedDay) }}</h2>
-      @if (!dayObligations.length && !dayTasks.length) {
+    @if (selectedDay) {
+    <div class="day-drawer-backdrop" (click)="selectedDay = ''"></div>
+    <aside
+      class="panel day-drawer"
+      role="dialog"
+      [attr.aria-label]="t['dueDay']"
+    >
+      <div class="drawer-head">
+        <h2>{{ t["dueDay"] }} · {{ date(selectedDay) }}</h2>
+        <button
+          type="button"
+          class="btn small"
+          (click)="selectedDay = ''"
+          [attr.aria-label]="t['close']"
+        >
+          ×
+        </button>
+      </div>
+      @if (!dayObligations.length && !dayTasks.length && !dayAlerts.length) {
       <p class="muted">{{ t["nothingDue"] }}</p>
       } @for (obligation of dayObligations; track obligation["id"]) {
       <button
@@ -335,18 +363,69 @@
           >
         </span>
       </button>
-      }
+      } @if (dayAlerts.length) {
+      <h3 class="drawer-sub">{{ t["validityAlerts"] }}</h3>
+      @for (alert of dayAlerts; track alert["id"]) {
+      <div class="due-item">
+        <span>
+          <strong>{{ alert["clientName"] }}</strong><br />
+          <span class="muted"
+            >{{ alert["alertKind"] === "certificado" ? "Certificado" :
+            "Certidão" }} {{ alert["kind"] }} · {{ date(alert["expiresAt"])
+            }}</span
+          >
+        </span>
+        <button
+          type="button"
+          class="btn small"
+          (click)="openAlertClient(alert)"
+        >
+          {{ t["viewClient"] }}
+        </button>
+      </div>
+      } }
     </aside>
+    }
   </div>
   @if (alerts.length) {
   <section class="panel alerts">
-    <h2>
-      {{ lang === "pt" ? "Alertas de validade" : t["expiringCertificates"] }}
-    </h2>
+    <div class="alerts-head">
+      <h2>
+        {{ t["validityAlerts"] }}
+        <span class="count-badge">{{ alerts.length }}</span>
+      </h2>
+      <div
+        class="filter-chips"
+        role="group"
+        [attr.aria-label]="t['validityAlerts']"
+      >
+        <button
+          type="button"
+          [class.active]="alertFilter === ''"
+          (click)="alertFilter = ''"
+        >
+          {{ t["all"] }}
+        </button>
+        <button
+          type="button"
+          [class.active]="alertFilter === 'vencida'"
+          (click)="alertFilter = 'vencida'"
+        >
+          {{ t["expiredOnly"] }}
+        </button>
+        <button
+          type="button"
+          [class.active]="alertFilter === 'vencendo'"
+          (click)="alertFilter = 'vencendo'"
+        >
+          {{ t["expiringOnly"] }}
+        </button>
+      </div>
+    </div>
     <div class="table-wrap" style="border: 0">
       <table>
         <tbody>
-          @for (alert of alerts; track alert["id"]) {
+          @for (alert of filteredAlerts; track alert["id"]) {
           <tr>
             <td>
               <span class="cell-entity">
@@ -370,6 +449,15 @@
                 {{ stateLabel(alert["state"]) }} · {{ alert["daysLeft"] }} {{
                 t["daysLeft"] }}
               </span>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn small"
+                (click)="openAlertClient(alert)"
+              >
+                {{ t["viewClient"] }}
+              </button>
             </td>
           </tr>
           }

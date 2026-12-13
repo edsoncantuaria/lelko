@@ -74,7 +74,7 @@ export class App implements OnInit {
   view = "calendar";
   competence = todayIso().slice(0, 7);
   calendarMonth = todayIso().slice(0, 7);
-  selectedDay = todayIso();
+  selectedDay = "";
   search = "";
   toast = "";
   toastError = false;
@@ -302,6 +302,7 @@ export class App implements OnInit {
     inMonth: boolean;
     count: number;
     late: number;
+    alerts: number;
   }[] {
     const [y, m] = this.calendarMonth.split("-").map(Number);
     const first = new Date(Date.UTC(y, m - 1, 1));
@@ -319,6 +320,9 @@ export class App implements OnInit {
         inMonth: d.getUTCMonth() === m - 1,
         count: due.length,
         late: due.filter((o) => o["state"] === "atrasada").length,
+        alerts: this.alerts.filter(
+          (a) => String(a["expiresAt"] ?? "").slice(0, 10) === iso,
+        ).length,
       });
     }
     return days;
@@ -339,6 +343,11 @@ export class App implements OnInit {
   }
   get dayTasks(): (Row & { checklist: ChecklistItem[] })[] {
     return this.tasks.filter((t) => t["dueDate"] === this.selectedDay);
+  }
+  get dayAlerts(): Row[] {
+    return this.alerts.filter(
+      (a) => String(a["expiresAt"] ?? "").slice(0, 10) === this.selectedDay,
+    );
   }
   get competenceObligations(): Row[] {
     const q = this.search.toLowerCase();
@@ -397,6 +406,28 @@ export class App implements OnInit {
         String(d["name"]).toLowerCase().includes(q) ||
         String(d["clientName"]).toLowerCase().includes(q) ||
         String(d["category"]).toLowerCase().includes(q),
+    );
+  }
+  alertFilter: "" | "vencida" | "vencendo" = "";
+  get filteredAlerts(): Row[] {
+    if (!this.alertFilter) return this.alerts;
+    return this.alerts.filter((a) => a["state"] === this.alertFilter);
+  }
+  clientOf(alert: Row): Row | undefined {
+    const clientId = alert["clientId"] ?? alert["client_id"];
+    return this.clients.find((c) => c["id"] === clientId);
+  }
+  openAlertClient(alert: Row): void {
+    const client = this.clientOf(alert);
+    if (client) this.editClient(client);
+  }
+  firmDemo(): boolean {
+    return String(this.me?.["firmName"] ?? "").includes("(dados fictícios)");
+  }
+  firmLabel(): string {
+    return String(this.me?.["firmName"] ?? "").replace(
+      " (dados fictícios)",
+      "",
     );
   }
   get alerts(): Row[] {

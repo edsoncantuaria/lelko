@@ -14,7 +14,45 @@ test("fluxo completo do escritório em 1440 e 390", async ({ page }) => {
   await page.getByLabel("Senha").fill("brivra-exemplo-2026");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Calendário" })).toBeVisible();
+  // Sem dia selecionado o calendário ocupa a largura toda: o painel do dia vira drawer.
+  await expect(page.getByText("Vencimentos do dia").first()).toHaveCount(0);
+  await page.locator(".day:has(.due-count)").first().click();
   await expect(page.getByText("Vencimentos do dia").first()).toBeVisible();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Fechar" })
+    .click();
+  await expect(page.getByText("Vencimentos do dia").first()).toHaveCount(0);
+
+  // "Gerar obrigações" saiu da barra e foi para o menu "..." da competência.
+  await page
+    .locator(".competence-bar")
+    .getByRole("button", { name: "…" })
+    .click();
+  await expect(
+    page.getByRole("menuitem", { name: "Gerar obrigações da competência" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page
+    .locator(".competence-bar")
+    .getByRole("button", { name: "…" })
+    .click();
+
+  // Alertas de validade: badge de contagem, filtro e ação "Ver cliente" por linha.
+  await expect(
+    page.getByRole("heading", { name: /Alertas de validade/ }),
+  ).toBeVisible();
+  await page
+    .locator(".filter-chips")
+    .getByRole("button", { name: "Vencidas" })
+    .click();
+  await page
+    .locator(".filter-chips")
+    .getByRole("button", { name: "Todos" })
+    .click();
+  await page.getByRole("button", { name: "Ver cliente" }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.locator(".modal-backdrop").click({ position: { x: 5, y: 5 } });
 
   await page.getByRole("button", { name: "Clientes" }).first().click();
   await expect(
@@ -52,7 +90,7 @@ test("fluxo completo do escritório em 1440 e 390", async ({ page }) => {
   await page.getByRole("button", { name: "Plano" }).first().click();
   await expect(page.getByText("Plano atual").first()).toBeVisible();
   await page.getByRole("button", { name: "Gerar cobrança" }).click();
-  await expect(page.getByText(/não está configurado/).first()).toBeVisible();
+  await expect(page.getByText(/não configurado/).first()).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "calendário" }).last().click();
