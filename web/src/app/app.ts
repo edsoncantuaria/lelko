@@ -12,6 +12,7 @@ import * as data from "./data";
 import * as forms from "./forms";
 import * as submit from "./submit";
 import { REGIME_LABELS, STRINGS, type Lang } from "./i18n";
+import { StateChevron } from "./state-chevron";
 import type { ChecklistItem, Field, Row } from "./types";
 
 const todayIso = () =>
@@ -20,7 +21,7 @@ const todayIso = () =>
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, StateChevron],
   templateUrl: "./app.html",
   styleUrls: ["./app.css"],
 })

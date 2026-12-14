@@ -26,7 +26,10 @@
         aria-hidden="true"
       />
       <span>{{ currentLang.code }}</span>
-      <span aria-hidden="true" class="lang-chev">▾</span>
+      <app-state-chevron
+        class="lang-chev"
+        [open]="openPicker === 'lang'"
+      ></app-state-chevron>
     </button>
     @if (openPicker === "lang") {
     <div class="lang-menu" role="listbox" [attr.aria-label]="t['language']">
@@ -1352,7 +1355,10 @@
             class="btn picker-btn"
             (click)="openPicker = openPicker === 'plan' ? '' : 'plan'"
           >
-            {{ billingForm.plan }} ▾
+            <span>{{ billingForm.plan }}</span>
+            <app-state-chevron
+              [open]="openPicker === 'plan'"
+            ></app-state-chevron>
           </button>
           @if (openPicker === "plan") {
           <div class="picker-list">
@@ -1376,7 +1382,10 @@
             class="btn picker-btn"
             (click)="openPicker = openPicker === 'provider' ? '' : 'provider'"
           >
-            {{ billingForm.provider }} ▾
+            <span>{{ billingForm.provider }}</span>
+            <app-state-chevron
+              [open]="openPicker === 'provider'"
+            ></app-state-chevron>
           </button>
           @if (openPicker === "provider") {
           <div class="picker-list">
@@ -1418,7 +1427,10 @@
             class="btn picker-btn"
             (click)="openPicker = openPicker === 'inst' ? '' : 'inst'"
           >
-            {{ billingForm.installments }}x ▾
+            <span>{{ billingForm.installments }}x</span>
+            <app-state-chevron
+              [open]="openPicker === 'inst'"
+            ></app-state-chevron>
           </button>
           @if (openPicker === "inst") {
           <div class="picker-list">
@@ -1581,7 +1593,10 @@
           class="btn picker-btn"
           (click)="openPicker = openPicker === field.key ? '' : field.key"
         >
-          {{ pickerLabel(field) }} ▾
+          <span>{{ pickerLabel(field) }}</span>
+          <app-state-chevron
+            [open]="openPicker === field.key"
+          ></app-state-chevron>
         </button>
         @if (openPicker === field.key) {
         <div class="picker-list">
