@@ -1,5 +1,13 @@
 # Changelog
 
-## 1.0.0 — 2026-12-13
+## 2.0.0
 
-- Primeira versão: clientes por regime com logo e certificado, obrigações geradas por competência, calendário de vencimentos, documentos, tarefas com checklist, honorários com inadimplência e reajuste, certidões, relatório de entregas, planos com cobrança Pix/Stripe/Mercado Pago 1–12x e lembretes por SMTP.
+- Renomeado para Lelko, com identidade nova (vinho e cobre, Newsreader + Instrument Sans, selo Stamp), landing animada com prova por regime, login próprio e sidebar de competência.
+- Honorários: recibo por recebimento, cancelamento de cobrança e reabertura sem perder o que foi recebido.
+- Tarefas e obrigações canceladas fora das contagens; remarcar vencimento e prazo.
+- Exportação CSV por área e backup JSON; ficha do cliente em gaveta que reúne todas as áreas.
+- Demonstração travada em produção; testes de jornada entre telas, idiomas e e2e com dado criado na tela.
+
+## 1.0.0
+
+- Primeira versão (como Brivra): clientes por regime, obrigações por competência, calendário, documentos, tarefas, honorários, certidões, relatório, planos e lembretes.

@@ -2,12 +2,18 @@ import type { Db } from "./db.js";
 import { dueDateFor, templatesFor } from "./domain.js";
 import { hashPassword, id, nowIso, todaySP } from "./util.js";
 
+/** Em produção a demonstração só liga com a trava explícita ALLOW_DEMO_SEED=1. */
+export function demoSeedAllowed(env: NodeJS.ProcessEnv): boolean {
+  return env.NODE_ENV !== "production" || env.ALLOW_DEMO_SEED === "1";
+}
+
 /** Dados fictícios rotulados, só com SEED_DEMO=1. Nunca ligados por padrão. */
 export function seedDemo(db: Db, reset = false) {
   if (reset) {
     for (const table of [
       "charges",
       "certidoes",
+      "fee_payments",
       "fee_charges",
       "fee_contracts",
       "tasks",
@@ -22,10 +28,7 @@ export function seedDemo(db: Db, reset = false) {
       db.run(`DELETE FROM ${table}`);
   }
   if (
-    db.get(
-      "SELECT id FROM users WHERE email = ?",
-      "capturas@brivra.example.com",
-    )
+    db.get("SELECT id FROM users WHERE email = ?", "capturas@lelko.example.com")
   )
     return;
   const today = todaySP();
@@ -51,9 +54,9 @@ export function seedDemo(db: Db, reset = false) {
     nowIso(),
   );
   const users: [string, string, string, string][] = [
-    [ownerId, "Edson Exemplo", "capturas@brivra.example.com", "socio"],
-    [fiscalId, "Marina Duarte", "marina@brivra.example.com", "fiscal"],
-    [folhaId, "Rafael Sales", "rafael@brivra.example.com", "folha"],
+    [ownerId, "Helena Exemplo", "capturas@lelko.example.com", "socio"],
+    [fiscalId, "Marina Duarte", "marina@lelko.example.com", "fiscal"],
+    [folhaId, "Rafael Sales", "rafael@lelko.example.com", "folha"],
   ];
   for (const [userId, name, email, role] of users)
     db.run(
@@ -63,7 +66,7 @@ export function seedDemo(db: Db, reset = false) {
       firmId,
       name,
       email,
-      hashPassword("brivra-exemplo-2026"),
+      hashPassword("lelko-exemplo-2026"),
       role,
       nowIso(),
     );
@@ -231,6 +234,27 @@ export function seedDemo(db: Db, reset = false) {
     );
 
   const fees = [89000, 189000, 349000, 24900, 219000, 119000];
+  let receipt = 0;
+  const pay = (
+    chargeId: string,
+    clientId: string,
+    cents: number,
+    on: string,
+    balance: number,
+  ) =>
+    db.run(
+      `INSERT INTO fee_payments (id, firm_id, charge_id, client_id, amount_cents, paid_on, number,
+       balance_cents, created_at) VALUES (?,?,?,?,?,?,?,?,?)`,
+      id("pag"),
+      firmId,
+      chargeId,
+      clientId,
+      cents,
+      on,
+      `${year}-${String(++receipt).padStart(4, "0")}`,
+      balance,
+      nowIso(),
+    );
   clients.forEach((_, index) => {
     db.run(
       `INSERT INTO fee_contracts (id, firm_id, client_id, monthly_cents, due_day, started_at,
@@ -242,31 +266,39 @@ export function seedDemo(db: Db, reset = false) {
       `${year}-01-01`,
       nowIso(),
     );
+    const prevId = id("hon");
+    const prevPaid = index === 3 ? 0 : fees[index];
     db.run(
       `INSERT INTO fee_charges (id, firm_id, client_id, competence, amount_cents, paid_cents,
        due_date, paid_at, created_at) VALUES (?,?,?,?,?,?,?,?,?)`,
-      id("hon"),
+      prevId,
       firmId,
       clientIds[index],
       prevCompetence,
       fees[index],
-      index === 3 ? 0 : fees[index],
+      prevPaid,
       `${prevCompetence}-10`,
       index === 3 ? "" : `${prevCompetence}-09`,
       nowIso(),
     );
+    if (prevPaid)
+      pay(prevId, clientIds[index], prevPaid, `${prevCompetence}-09`, 0);
+    const curId = id("hon");
+    const curPaid = index === 1 ? Math.floor(fees[index] / 2) : 0;
     db.run(
       `INSERT INTO fee_charges (id, firm_id, client_id, competence, amount_cents, paid_cents,
        due_date, created_at) VALUES (?,?,?,?,?,?,?,?)`,
-      id("hon"),
+      curId,
       firmId,
       clientIds[index],
       competence,
       fees[index],
-      index === 1 ? Math.floor(fees[index] / 2) : 0,
+      curPaid,
       `${competence}-10`,
       nowIso(),
     );
+    if (curPaid)
+      pay(curId, clientIds[index], curPaid, today, fees[index] - curPaid);
   });
 
   const pdf = "data:application/pdf;base64,JVBERi0xLjQKJUVPRgo=";

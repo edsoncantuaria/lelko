@@ -1,0 +1,192 @@
+<div class="shell">
+  <aside class="side" aria-label="Lelko">
+    <a class="brand" href="#/mesa" (click)="s.go('mesa')">
+      <app-mark [size]="30" />
+      <span>Lelko</span>
+    </a>
+
+    <div
+      class="competence"
+      role="group"
+      [attr.aria-label]="'common.competence' | t"
+    >
+      <button
+        type="button"
+        class="step"
+        [attr.aria-label]="'common.prevMonth' | t"
+        (click)="s.shiftCompetence(-1)"
+      >
+        <app-icon name="left" [size]="16" />
+      </button>
+      <app-date
+        mode="month"
+        [clearable]="false"
+        [label]="'common.competence' | t"
+        [value]="s.competence"
+        (valueChange)="setCompetence($event)"
+      />
+      <button
+        type="button"
+        class="step"
+        [attr.aria-label]="'common.nextMonth' | t"
+        (click)="s.shiftCompetence(1)"
+      >
+        <app-icon name="right" [size]="16" />
+      </button>
+    </div>
+
+    <app-client-search />
+
+    <nav class="groups">
+      @for (g of nav; track g.label) {
+      <div class="group">
+        <h2>{{ g.label | t }}</h2>
+        @for (item of g.items; track item.view) {
+        <button
+          type="button"
+          class="item"
+          [class.on]="s.view === item.view"
+          [attr.aria-current]="s.view === item.view ? 'page' : null"
+          (click)="s.go(item.view)"
+        >
+          <app-icon [name]="item.icon" [size]="16" />
+          <span>{{ "nav." + item.view | t }}</span>
+          @if (badge(item)) {
+          <b
+            class="count"
+            [class.late]="item.counter === 'calendario' || item.counter === 'honorarios' || item.counter === 'certidoes' || item.counter === 'certificados'"
+            >{{ badge(item) }}</b
+          >
+          }
+        </button>
+        }
+      </div>
+      }
+    </nav>
+
+    <footer class="foot">
+      <button
+        type="button"
+        class="firm"
+        [class.on]="s.view === 'conta'"
+        (click)="s.go('conta')"
+      >
+        <app-avatar
+          [src]="s.me?.['firmLogo']"
+          [name]="s.me?.['firmName']"
+          [size]="30"
+        />
+        <span>
+          <strong>{{ s.me?.["firmName"] }}</strong>
+          <small>{{ s.me?.["name"] }}</small>
+        </span>
+      </button>
+      <div class="foot-row">
+        <app-lang />
+        <button type="button" class="out" (click)="logout()">
+          <app-icon name="logout" [size]="15" />{{ "auth.logout" | t }}
+        </button>
+      </div>
+    </footer>
+  </aside>
+
+  <header class="topbar">
+    <app-mark [size]="26" />
+    <div
+      class="competence compact"
+      role="group"
+      [attr.aria-label]="'common.competence' | t"
+    >
+      <button
+        type="button"
+        class="step"
+        [attr.aria-label]="'common.prevMonth' | t"
+        (click)="s.shiftCompetence(-1)"
+      >
+        <app-icon name="left" [size]="16" />
+      </button>
+      <app-date
+        mode="month"
+        [clearable]="false"
+        [label]="'common.competence' | t"
+        [value]="s.competence"
+        (valueChange)="setCompetence($event)"
+      />
+      <button
+        type="button"
+        class="step"
+        [attr.aria-label]="'common.nextMonth' | t"
+        (click)="s.shiftCompetence(1)"
+      >
+        <app-icon name="right" [size]="16" />
+      </button>
+    </div>
+    <button
+      type="button"
+      class="search-btn"
+      [attr.aria-label]="'search.label' | t"
+      (click)="s.moreOpen = false; s.go('clientes')"
+    >
+      <app-icon name="search" [size]="18" />
+    </button>
+  </header>
+
+  <main class="main" id="main">
+    @switch (s.view) { @case ("mesa") { <app-mesa /> } @case ("calendario") {
+    <app-calendar /> } @case ("tarefas") { <app-tarefas /> } @case
+    ("documentos") { <app-documentos /> } @case ("clientes") {
+    <app-clientes /> } @case ("certidoes") { <app-certidoes /> } @case
+    ("certificados") { <app-certificados /> } @case ("honorarios") {
+    <app-honorarios /> } @case ("relatorio") { <app-relatorio /> } @case
+    ("conta") { <app-conta /> } }
+  </main>
+
+  <nav class="bottom" [attr.aria-label]="'nav.main' | t">
+    @for (v of bottom; track v) {
+    <button
+      type="button"
+      [class.on]="s.view === v"
+      [attr.aria-current]="s.view === v ? 'page' : null"
+      (click)="s.go(v)"
+    >
+      <app-icon [name]="iconOf(v)" [size]="20" />
+      <span>{{ "nav." + v | t }}</span>
+    </button>
+    }
+    <button
+      type="button"
+      [class.on]="s.moreOpen"
+      [attr.aria-expanded]="s.moreOpen"
+      (click)="s.moreOpen = !s.moreOpen"
+    >
+      <app-icon name="more" [size]="20" />
+      <span>{{ "nav.more" | t }}</span>
+    </button>
+  </nav>
+
+  @if (s.moreOpen) {
+  <div class="sheet-back" (click)="s.moreOpen = false"></div>
+  <div class="sheet" role="dialog" [attr.aria-label]="'nav.more' | t">
+    @for (v of overflow; track v) {
+    <button
+      type="button"
+      class="item"
+      [class.on]="s.view === v"
+      (click)="s.go(v)"
+    >
+      <app-icon [name]="v === 'conta' ? 'settings' : iconOf(v)" [size]="18" />
+      {{ "nav." + v | t }}
+    </button>
+    }
+    <div class="sheet-foot">
+      <app-lang />
+      <button type="button" class="out" (click)="logout()">
+        <app-icon name="logout" [size]="15" />{{ "auth.logout" | t }}
+      </button>
+    </div>
+  </div>
+  } @if (s.clientDrawer) {
+  <app-client-drawer />
+  }
+  <app-dialogs />
+</div>

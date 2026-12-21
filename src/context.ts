@@ -47,7 +47,7 @@ export function createContext(deps: AppDeps) {
   const auth = (c: {
     req: { header: (n: string) => string | undefined };
   }): SessionUser => {
-    const cookie = getCookie(c as never, "brivra_session");
+    const cookie = getCookie(c as never, "lelko_session");
     if (!cookie) throw new HttpError(401, "Entre na sua conta para continuar.");
     const row = db.get<SessionUser & { expiresAt: string }>(
       `SELECT u.id AS userId, u.firm_id AS firmId, u.name, u.email, u.role, u.photo,

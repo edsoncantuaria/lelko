@@ -1,7 +1,12 @@
 # Decisões
 
-- **Angular 20 + Hono + node:sqlite**: framework de mercado diferente dos sistemas vizinhos do portfólio, servidor único servindo API e interface, banco em arquivo sem serviço externo.
-- **Obrigações geradas por catálogo de regime**: a competência gera DAS, DCTFWeb, EFD, folha/eSocial, SPED e anuais com a data-base federal mais comum; a conferência de dia útil e feriado municipal continua sendo de quem entrega, e a obrigação avulsa cobre o resto. Geração idempotente por cliente, código e competência.
-- **Certificado sem senha**: só metadados e validade, com alerta de 30 dias. Guardar senha de certificado criaria um cofre que o produto não precisa ser.
-- **Sem provedor, erro claro**: SMTP, Pix, Stripe e Mercado Pago vêm de variáveis de ambiente; sem configuração a operação responde 503 explicando o que falta. Dados fictícios só com `SEED_DEMO=1`, rotulados.
-- **Identidade**: fundo neutro `#F7F8FA`/branco, Inter 13px, acento oliva fino `#3F6212`, topbar textual com faixa de competência e calendário mensal como tela principal.
+- **Angular 20 + Hono + node:sqlite**: servidor único servindo API e interface, banco em arquivo sem serviço externo. `zone.js` entra pela opção `polyfills` do builder (não por `import`), para o CLI converter `async/await` e a detecção de mudanças enxergar as respostas da API.
+- **Obrigações geradas por catálogo de regime** (`src/catalog.ts`, puro): o servidor gera e a landing simula a partir do mesmo catálogo, então a prova por regime não diverge do produto. Geração idempotente por cliente, código e competência; dia útil e feriado seguem com quem entrega.
+- **Cancelar não apaga**: obrigação, tarefa e cobrança canceladas permanecem na lista e saem das contagens de pendência, atraso, a receber e em atraso. Cobrança com valor já recebido mantém o recebido e os recibos; só o saldo deixa de ser cobrado.
+- **Recibo por recebimento**: cada pagamento de honorário grava `fee_payments` com número sequencial por ano e saldo após o pagamento; o recibo é HTML imprimível ou anexo para baixar.
+- **Exportação**: CSV por área com proteção contra injeção de fórmula e backup JSON (anexos só com `?files=1`).
+- **Certificado sem senha**: só metadados e validade, com alerta de 30 dias.
+- **Sem provedor, erro claro**: SMTP, Pix, Stripe e Mercado Pago vêm do ambiente; sem configuração a operação responde 503. Demonstração só com `SEED_DEMO=1` e, em produção, também `ALLOW_DEMO_SEED=1`.
+- **Identidade**: vinho `#3D1220`, cobre `#B87333` contido, marfim `#FAF7F2`; Newsreader + Instrument Sans; ícones Lucide (ISC) e glifo Stamp como marca; sem morphicons.
+- **Sidebar de competência**: o contador vive por competência e carteira; a competência escolhida no topo filtra Mesa, Honorários e geração. Muitos destinos e tabela larga pedem lista vertical agrupada, com barra inferior + Mais no celular.
+- **Idiomas**: `test/i18n.test.ts` exige as mesmas chaves em pt/en/es, parâmetros iguais e copy sem primeira pessoa; mensagens de erro do servidor continuam em português.

@@ -1,27 +1,49 @@
 {
+  "nome": "Lelko",
+  "slug": "lelko",
+  "descricao": "Escritório de contabilidade por competência: clientes por regime, obrigações e vencimentos, documentos, tarefas, honorários com recibo, certidões e certificados digitais.",
+  "renomeado_de": "Brivra (reprovado: homônimo B2B e pronúncia áspera; Lelko aprovado na revisão de nomes)",
+  "fingerprint": {
+    "layout": "Landing: hero vinho alinhado à esquerda com faixa de seis folhas de competência (carimbo assenta nas fechadas), prova interativa por regime em mesa de obrigações, jornada numerada em linhas, cobertura em lista de definição e planos em régua única; app: sidebar marfim 236px com seletor de competência, busca por cliente/CNPJ e grupos Operação/Carteira/Financeiro com contadores, tabela larga à direita e ficha do cliente em gaveta",
+    "tipografia": "Newsreader Variable (títulos e números de competência) + Instrument Sans Variable (interface tabular)",
+    "cor": "campo vinho profundo #3D1220, cobre #B87333 só em ação primária/item ativo/carimbo, marfim #FAF7F2, painel #F1E8E0, tinta #2A151C, hairline #E4D5CC",
+    "forma": "selo vinho de canto dobrado com glifo Stamp (Lucide), raio 6 a 8, bordas hairline, tabelas densas sem cards, carimbo girado como marca de entrega",
+    "navegacao": "sidebar esquerda larga com competência no topo e contadores por grupo no desktop; barra inferior com 4 destinos + Mais no celular",
+    "movimento": "carimbo assenta (escala e rotação) ao fechar competência/entregar, números de competência embaralham e assentam (Shuffle), seções revelam na rolagem (ScrollReveal), reduced-motion estático"
+  },
+  "comparativo_4_de_6": {
+    "Velmia": "difere em layout, tipografia (Fraunces+Outfit), cor (rail salvia), forma (HeartPulse disco), navegacao, movimento (AnimatedList/BlurText/CountUp): 6/6",
+    "Vekaro": "difere em layout, tipografia (Archivo+Plex), cor (grafite), forma (Gauge placa), navegacao (barra grafite), movimento (SpotlightCard/Magnet): 6/6",
+    "Habora": "difere em layout, tipografia (Sora+Manrope), cor (azul-noite), forma (KeyRound arco), navegacao (indice predio), movimento (ScrollStack/RotatingText): 6/6",
+    "Mirton": "difere em layout, tipografia (Montserrat+PublicSans), cor (terracota), forma (MapPinHouse), navegacao (masthead breadcrumb), movimento (SplitFlapText/ScrollVelocity): 6/6",
+    "Brivra (anterior)": "difere em tipografia, cor, forma, navegacao (topbar oliva -> sidebar), movimento: 5/6 (layout da landing também mudou)"
+  },
+  "referencias": [
+    "Refero Styles: Slash (serifa editorial + cobre pequeno)",
+    "React Bits: Shuffle e ScrollReveal (implementação própria)",
+    "Scrolltide The Long Light (páginas que viram em camadas)",
+    "Landingfolio Abacus (prova central do produto)",
+    "Navbar Gallery: Supabase sidebar densa",
+    "CTA Gallery: Finance (verbo+objeto, secundário texto+seta)"
+  ],
   "anti_padrao": [
-    "calendário como metáfora da landing (Dia 20)",
-    "fundo neutro enterprise com filete fino",
-    "Inter como fonte principal",
-    "hero em 2 colunas com screenshot",
-    "grade de cards iguais",
-    "kanban genérico"
+    "papel quadriculado e oliva do Brivra",
+    "creme pastel, Inter, CTA preto",
+    "hero centralizado com dois aparelhos",
+    "cards SaaS repetidos",
+    "morphicons e chevron artesanal"
   ],
-  "campo": "papel quadriculado claro #F4F3E4 dominante com grade oliva fina e fita/topbar oliva estrutural #334D0E",
-  "descricao": "Escritório de contabilidade: clientes por regime tributário, obrigações e vencimentos por competência, documentos, tarefas, honorários, certidões e certificados digitais.",
-  "fontes": [
-    "Libre Franklin Variable"
-  ],
-  "forma": "balancete aberto em papel quadriculado com colunas Cliente/Regime/Obrigação/Vencimento/Estado, fita de competência oliva e linha entregue riscada com visto",
-  "layout": "Forma: balancete aberto em papel quadriculado com colunas de livro-caixa e fita de competência; Navegação: virar a folha por competência na landing, topbar oliva/barra inferior no app; Anti-padrão: calendário-hero do Dia 20, neutro enterprise, Inter, hero 2 colunas, cards iguais, kanban; Campo: papel quadriculado #F4F3E4 com oliva estrutural #334D0E; escritório de contabilidade em Angular 20 + Hono + node:sqlite, clientes por regime, obrigações por competência, documentos, tarefas, honorários, certidões e certificados; animação-assinatura: linha entregue risca e assenta com visto e a fita de competência muda de folha, reduced-motion troca direto",
-  "navegacao": "na landing, virar a folha do balancete por competência (anterior/próxima) e tocar nas linhas para marcar entrega; no app, topbar oliva textual com faixa de competência que vira barra inferior no celular",
-  "nome": "Brivra",
   "paleta": [
-    "#F4F3E4 papel quadriculado de livro-caixa (campo)",
-    "#334D0E oliva estrutural (fita de competência, topbar e ação)",
-    "#FFFDF2 folha do balancete",
-    "#232A12 tinta oliva escura",
-    "#5D663F texto secundário"
+    "#3D1220 vinho (campo/sidebar de competência)",
+    "#B87333 cobre (ação, ativo, carimbo)",
+    "#FAF7F2 marfim",
+    "#F1E8E0 painel",
+    "#2A151C tinta",
+    "#E4D5CC hairline"
   ],
-  "slug": "brivra"
+  "fontes": [
+    "Newsreader Variable",
+    "Instrument Sans Variable"
+  ],
+  "icone": "Stamp (lucide-angular) branco em selo vinho de canto dobrado; favicon, landing, login, sistema e README"
 }

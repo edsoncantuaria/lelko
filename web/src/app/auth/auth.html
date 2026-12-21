@@ -1,0 +1,120 @@
+<div class="auth">
+  <aside class="art on-wine" aria-hidden="true">
+    <a class="brand" href="/"><app-mark [size]="34" /><span>Lelko</span></a>
+    <div class="quote">
+      <p class="eyebrow">{{ "auth.eyebrow" | t }}</p>
+      <h2>{{ "auth.pitch" | t }}</h2>
+      <ol class="folha">
+        <li class="done"><span>20</span>DAS</li>
+        <li class="done"><span>15</span>DCTFWeb</li>
+        <li><span>10</span>{{ "auth.sampleFee" | t }}</li>
+      </ol>
+    </div>
+  </aside>
+
+  <main class="panel-form">
+    <div class="top">
+      <button type="button" class="back" (click)="s.screen = 'landing'">
+        <app-icon name="left" [size]="15" />{{ "auth.back" | t }}
+      </button>
+      <app-lang />
+    </div>
+
+    <form class="form" (ngSubmit)="submit()" novalidate>
+      <h1>{{ "auth.title." + s.authMode | t }}</h1>
+      <p class="lead">{{ "auth.lead." + s.authMode | t }}</p>
+
+      @if (s.authMode === "register") {
+      <div class="f">
+        <label for="firm">{{ "auth.firmName" | t }}</label>
+        <input
+          id="firm"
+          name="firm"
+          class="input"
+          autocomplete="organization"
+          [(ngModel)]="form.firmName"
+        />
+      </div>
+      <div class="f">
+        <label for="name">{{ "auth.yourName" | t }}</label>
+        <input
+          id="name"
+          name="name"
+          class="input"
+          autocomplete="name"
+          [(ngModel)]="form.name"
+        />
+      </div>
+      } @if (s.authMode !== "reset") {
+      <div class="f">
+        <label for="email">{{ "auth.email" | t }}</label>
+        <input
+          id="email"
+          name="email"
+          class="input"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          [(ngModel)]="form.email"
+          [attr.aria-invalid]="emailBad"
+        />
+      </div>
+      } @if (s.authMode !== "forgot") {
+      <div class="f">
+        <label for="password"
+          >{{ (s.authMode === "login" ? "auth.password" : "auth.newPassword") |
+          t }}</label
+        >
+        <div class="pw">
+          <input
+            id="password"
+            name="password"
+            class="input"
+            [type]="show ? 'text' : 'password'"
+            [attr.autocomplete]="s.authMode === 'login' ? 'current-password' : 'new-password'"
+            [(ngModel)]="form.password"
+          />
+          <button
+            type="button"
+            class="eye"
+            [attr.aria-label]="(show ? 'auth.hide' : 'auth.show') | t"
+            [attr.aria-pressed]="show"
+            (click)="show = !show"
+          >
+            <app-icon [name]="show ? 'eye-off' : 'eye'" [size]="18" />
+          </button>
+        </div>
+        @if (s.authMode !== "login") {
+        <span class="hint">{{ "auth.passwordHint" | t }}</span> }
+      </div>
+      } @if (error) {
+      <p class="msg err" role="alert">
+        <app-icon name="alert" [size]="16" />{{ error }}
+      </p>
+      } @if (info) {
+      <p class="msg ok" role="status">
+        <app-icon name="check-circle" [size]="16" />{{ info }}
+      </p>
+      }
+
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="busy">
+        {{ "auth.submit." + s.authMode | t }}
+      </button>
+
+      <div class="links">
+        @if (s.authMode === "login") {
+        <button type="button" class="btn-text btn" (click)="mode('forgot')">
+          {{ "auth.forgot" | t }}
+        </button>
+        <button type="button" class="btn-text btn" (click)="mode('register')">
+          {{ "auth.toRegister" | t }} <app-icon name="arrow" [size]="14" />
+        </button>
+        } @else {
+        <button type="button" class="btn-text btn" (click)="mode('login')">
+          <app-icon name="left" [size]="14" />{{ "auth.toLogin" | t }}
+        </button>
+        }
+      </div>
+    </form>
+  </main>
+</div>

@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const port = 4323;
-const dbPath = "/tmp/brivra-screenshots.db";
+const dbPath = "/tmp/lelko-screenshots.db";
 rmSync(dbPath, { force: true });
 mkdirSync("capturas", { recursive: true });
 const server = spawn("node", ["dist/main.js"], {
@@ -15,11 +15,11 @@ const server = spawn("node", ["dist/main.js"], {
   },
   stdio: "inherit",
 });
+const base = `http://127.0.0.1:${port}`;
 const wait = async () => {
   for (let i = 0; i < 60; i++) {
     try {
-      const res = await fetch(`http://127.0.0.1:${port}/api/health`);
-      if (res.ok) return;
+      if ((await fetch(`${base}/api/health`)).ok) return;
     } catch {
       /* sobe ainda */
     }
@@ -27,37 +27,105 @@ const wait = async () => {
   }
   throw new Error("servidor não subiu");
 };
+const settle = (page) => page.waitForTimeout(900);
+const nav = (page, name) =>
+  page.locator(".side .item", { hasText: new RegExp(`^\\s*${name}`) }).click();
+
 try {
   await wait();
   const browser = await chromium.launch();
-  const page = await browser.newPage({
+  const context = await browser.newContext({
+    locale: "pt-BR",
     viewport: { width: 1440, height: 900 },
   });
-  await page.goto(`http://127.0.0.1:${port}/`);
+  const page = await context.newPage();
+
+  // landing: topo, prova por regime e planos
+  await page.goto(base);
+  await settle(page);
   await page.screenshot({ path: "capturas/landing-1440.png" });
-  await page.getByLabel("E-mail").fill("capturas@brivra.example.com");
-  await page.getByLabel("Senha").fill("brivra-exemplo-2026");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page.getByRole("heading", { name: "Calendário" }).waitFor();
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: "capturas/calendario-1440.png" });
-  for (const [nav, file] of [
+  await page.screenshot({
+    path: "web/src/assets/og.png",
+    clip: { x: 0, y: 0, width: 1200, height: 630 },
+  });
+  await page.locator("#prova").scrollIntoViewIfNeeded();
+  await page.getByRole("tab", { name: "Lucro Presumido" }).click();
+  await page.getByRole("button", { name: "Entregar" }).nth(0).click();
+  await page.getByRole("button", { name: "Entregar" }).nth(0).click();
+  await settle(page);
+  await page
+    .locator("#prova")
+    .screenshot({ path: "capturas/landing-prova-1440.png" });
+  await page.locator("#planos").scrollIntoViewIfNeeded();
+  await settle(page);
+  await page
+    .locator("#planos")
+    .screenshot({ path: "capturas/landing-planos-1440.png" });
+
+  // login
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page
+    .getByRole("button", { name: "Entrar", exact: true })
+    .first()
+    .click();
+  await settle(page);
+  await page.screenshot({ path: "capturas/login-1440.png" });
+  await page
+    .getByLabel("E-mail", { exact: true })
+    .fill("capturas@lelko.example.com");
+  await page.getByLabel("Senha", { exact: true }).fill("lelko-exemplo-2026");
+  await page.getByRole("button", { name: "Entrar na mesa" }).click();
+  await page.getByRole("heading", { name: "Mesa de competência" }).waitFor();
+  await settle(page);
+  await page.screenshot({ path: "capturas/sistema-mesa-1440.png" });
+  for (const [label, file] of [
+    ["Calendário", "calendario"],
     ["Clientes", "clientes"],
-    ["Obrigações", "obrigacoes"],
     ["Honorários", "honorarios"],
     ["Relatório", "relatorio"],
   ]) {
-    await page.getByRole("button", { name: nav }).first().click();
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `capturas/${file}-1440.png` });
+    await nav(page, label);
+    await settle(page);
+    await page.screenshot({ path: `capturas/sistema-${file}-1440.png` });
   }
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "calendário" }).last().click();
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: "capturas/calendario-390.png" });
-  await page.getByRole("button", { name: "clientes" }).last().click();
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: "capturas/clientes-390.png" });
+
+  // celular 390
+  const mobile = await browser.newContext({
+    locale: "pt-BR",
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+  });
+  const m = await mobile.newPage();
+  await m.goto(base);
+  await settle(m);
+  await m.screenshot({ path: "capturas/landing-390.png" });
+  await m.getByRole("button", { name: "Entrar", exact: true }).first().click();
+  await m
+    .getByLabel("E-mail", { exact: true })
+    .fill("capturas@lelko.example.com");
+  await m.getByLabel("Senha", { exact: true }).fill("lelko-exemplo-2026");
+  await m.getByRole("button", { name: "Entrar na mesa" }).click();
+  await m.getByRole("heading", { name: "Mesa de competência" }).waitFor();
+  await settle(m);
+  await m.screenshot({ path: "capturas/sistema-mesa-390.png" });
+  for (const [label, file] of [
+    ["Clientes", "clientes"],
+    ["Calendário", "calendario"],
+  ]) {
+    await m.locator(".bottom").getByRole("button", { name: label }).click();
+    await settle(m);
+    await m.screenshot({ path: `capturas/sistema-${file}-390.png` });
+  }
+
+  // ícone PWA a partir do SVG do selo
+  const icon = await browser.newPage({ viewport: { width: 192, height: 192 } });
+  await icon.setContent(
+    `<body style="margin:0;background:transparent">${readFileSync("web/src/assets/favicon.svg", "utf8").replace("<svg ", '<svg width="192" height="192" ')}</body>`,
+  );
+  await icon.screenshot({
+    path: "web/src/assets/icon-192.png",
+    omitBackground: true,
+  });
   await browser.close();
   console.log("capturas gravadas em capturas/");
 } finally {

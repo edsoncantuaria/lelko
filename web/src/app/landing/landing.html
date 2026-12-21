@@ -1,0 +1,149 @@
+<header class="site-bar on-wine">
+  <a class="brand" href="/" aria-label="Lelko"
+    ><app-mark [size]="30" /><span>Lelko</span></a
+  >
+  <nav class="anchors" [attr.aria-label]="'nav.main' | t">
+    <button type="button" (click)="scrollTo('prova')">
+      {{ "land.navProof" | t }}
+    </button>
+    <button type="button" (click)="scrollTo('cobertura')">
+      {{ "land.navCover" | t }}
+    </button>
+    <button type="button" (click)="scrollTo('planos')">
+      {{ "land.navPlans" | t }}
+    </button>
+  </nav>
+  <div class="right">
+    <app-lang />
+    <button type="button" class="enter" (click)="login()">
+      {{ "auth.enter" | t }}
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero on-wine">
+    <div class="hero-copy">
+      <p class="eyebrow">{{ "land.eyebrow" | t }}</p>
+      <h1>{{ "land.h1a" | t }} <em>{{ "land.h1b" | t }}</em></h1>
+      <p class="lead">{{ "land.lead" | t }}</p>
+      <div class="cta">
+        <button type="button" class="btn btn-primary btn-lg" (click)="start()">
+          <app-icon name="stamp" [size]="18" />{{ "land.cta" | t }}
+        </button>
+        <button
+          type="button"
+          class="btn-text btn btn-lg"
+          (click)="scrollTo('prova')"
+        >
+          {{ "land.ctaSecondary" | t }} <app-icon name="arrow" [size]="16" />
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="strip"
+      appReveal
+      (seen)="armed = true"
+      [attr.aria-label]="'land.stripLabel' | t"
+      role="group"
+    >
+      @for (sh of sheets; track sh.comp; let i = $index) {
+      <div
+        class="sheet"
+        [class.closed]="sh.state === 'closed'"
+        [class.open]="sh.state === 'open'"
+        [style.--i]="i"
+      >
+        <span class="m">{{ sh.month }}</span>
+        <span class="y">{{ sh.year }}</span>
+        <strong><app-shuffle [text]="'' + sh.count" /></strong>
+        <small>{{ "land.items" | t }}</small>
+        @if (sh.state === "closed") {
+        <span class="stamp">{{ "land.stamp" | t }}</span> } @else if (sh.state
+        === "open") { <span class="live">{{ "land.live" | t }}</span> }
+      </div>
+      }
+    </div>
+  </section>
+
+  <section id="prova" class="section" appReveal>
+    <div class="head">
+      <p class="kicker">{{ "land.proofKicker" | t }}</p>
+      <h2>{{ "land.proofTitle" | t }}</h2>
+      <p class="muted">{{ "land.proofBody" | t }}</p>
+    </div>
+    <app-regime-proof />
+  </section>
+
+  <section class="section journey" appReveal>
+    <div class="head">
+      <p class="kicker">{{ "land.journeyKicker" | t }}</p>
+      <h2>{{ "land.journeyTitle" | t }}</h2>
+    </div>
+    <ol>
+      @for (st of steps; track st; let i = $index) {
+      <li appReveal>
+        <span class="n">{{ i + 1 }}</span>
+        <div>
+          <h3>{{ "land.step." + st + ".t" | t }}</h3>
+          <p>{{ "land.step." + st + ".b" | t }}</p>
+        </div>
+      </li>
+      }
+    </ol>
+  </section>
+
+  <section id="cobertura" class="section" appReveal>
+    <div class="head">
+      <p class="kicker">{{ "land.coverKicker" | t }}</p>
+      <h2>{{ "land.coverTitle" | t }}</h2>
+    </div>
+    <dl class="cover">
+      @for (k of sections; track k) {
+      <div>
+        <dt>{{ "land.cover." + k + ".t" | t }}</dt>
+        <dd>{{ "land.cover." + k + ".b" | t }}</dd>
+      </div>
+      }
+    </dl>
+  </section>
+
+  @if (plans.length) {
+  <section id="planos" class="section" appReveal>
+    <div class="head">
+      <p class="kicker">{{ "land.plansKicker" | t }}</p>
+      <h2>{{ "land.plansTitle" | t }}</h2>
+    </div>
+    <div class="plans">
+      @for (p of plans; track p.key) {
+      <div class="plan">
+        <h3>{{ p.name }}</h3>
+        <strong
+          >{{ price(p.priceCents) }}<small
+            >/{{ "fee.month" | t }}</small
+          ></strong
+        >
+        <ul>
+          <li>{{ "land.planClients" | t: { n: p.maxClients } }}</li>
+          <li>{{ "land.planUsers" | t: { n: p.maxUsers } }}</li>
+        </ul>
+      </div>
+      }
+    </div>
+  </section>
+  }
+
+  <section class="closing on-wine" appReveal>
+    <h2>{{ "land.closeTitle" | t }}</h2>
+    <button type="button" class="btn btn-primary btn-lg" (click)="start()">
+      {{ "land.cta" | t }}
+    </button>
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="brand" href="/"><app-mark [size]="24" /><span>Lelko</span></a>
+  <span class="muted">{{ "land.footer" | t }}</span>
+  <app-lang />
+</footer>
