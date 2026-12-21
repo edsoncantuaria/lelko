@@ -2,7 +2,7 @@
   "nome": "Lelko",
   "slug": "lelko",
   "descricao": "Escritório de contabilidade por competência: clientes por regime, obrigações e vencimentos, documentos, tarefas, honorários com recibo, certidões e certificados digitais.",
-  "renomeado_de": "Brivra (reprovado: homônimo B2B e pronúncia áspera; Lelko aprovado na lista do agy)",
+  "renomeado_de": "Brivra (reprovado: homônimo B2B e pronúncia áspera; Lelko aprovado na revisão de nomes)",
   "fingerprint": {
     "layout": "Landing: hero vinho alinhado à esquerda com faixa de seis folhas de competência (carimbo assenta nas fechadas), prova interativa por regime em mesa de obrigações, jornada numerada em linhas, cobertura em lista de definição e planos em régua única; app: sidebar marfim 236px com seletor de competência, busca por cliente/CNPJ e grupos Operação/Carteira/Financeiro com contadores, tabela larga à direita e ficha do cliente em gaveta",
     "tipografia": "Newsreader Variable (títulos e números de competência) + Instrument Sans Variable (interface tabular)",

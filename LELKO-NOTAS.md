@@ -10,7 +10,7 @@ Branch `renovacao-lelko`, sem push, sem deploy, sem gasto. Escritório de contab
 
 ## Nome
 
-Brivra reprovado na revisão de nomes (homônimo B2B Nordic-GCC, pronúncia áspera br-/vr-, padrão -vra). Lelko aprovado na lista da revisão (LEL-ko pt/ES, LEL-koh EN), busca rápida sem homônimo de software, `lelko.com.br` RDAP 404 no PC Casa (aparentemente livre; **não registrado**), INPI **não verificado**. Renomeado: produto, `package.json` (`lelko` 2.0.0), `.env.example` (`lelko.db`), cookie `lelko_session`, e-mails de seed `@lelko.example.com`, README, capturas, metadados, testes. Residuo de `brivra`: apenas no histórico git e nos arquivos de instrução locais não versionados (`BRIVRA-PROMPT.txt`, `CONTINUAR.txt`, `lelko-claude*.log`), que ficam fora do commit.
+Brivra reprovado na revisão de nomes (homônimo B2B Nordic-GCC, pronúncia áspera br-/vr-, padrão -vra). Lelko aprovado na lista da revisão (LEL-ko pt/ES, LEL-koh EN), busca rápida sem homônimo de software, `lelko.com.br` RDAP 404 no PC Casa (aparentemente livre; **não registrado**), INPI **não verificado**. Renomeado: produto, `package.json` (`lelko` 2.0.0), `.env.example` (`lelko.db`), cookie `lelko_session`, e-mails de seed `@lelko.example.com`, README, capturas, metadados, testes. Residuo de `brivra`: apenas no histórico git e nos arquivos de instrução locais não versionados (`BRIVRA-PROMPT.txt`, `CONTINUAR.txt` e logs locais), que ficam fora do commit.
 
 ## Referências, fonte a fonte
 
