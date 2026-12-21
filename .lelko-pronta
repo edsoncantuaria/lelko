@@ -4,3 +4,4 @@ Landing animada (faixa de competências com carimbo, Shuffle, ScrollReveal, prov
 Sistêmico: cliente criado na tela -> obrigações/tarefas/honorários/recibo/relatório/CSV; cancelar/remarcar/concluir; recibo; backup; relogar; isolamento; mobile 390; seed travado em produção.
 QA: npm run check verde; npm test 16/16 (3 arquivos); npm run build verde; npm run test:e2e 3/3; capturas em capturas/ (landing e sistema 1440/390).
 Notas: LELKO-NOTAS.md. Pendências: push/merge/rename/deploy, domínio lelko.com.br não registrado, INPI não verificado.
+Correção 20/12/2026: landing 390, carimbo ENTREGUE e status Em curso passam a fluir abaixo do número (sem sobrepor 'obrigações'); desktop inalterado; check, test 16/16, build e e2e 3/3 verdes; captura landing-390 regenerada.
