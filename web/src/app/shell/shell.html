@@ -1,5 +1,5 @@
-<div class="shell">
-  <aside class="side" aria-label="Lelko">
+<div class="shell" [class.rail]="collapsed">
+  <aside class="side" id="side" aria-label="Lelko">
     <a class="brand" href="#/mesa" (click)="s.go('mesa')">
       <app-mark [size]="30" />
       <span>Lelko</span>
@@ -51,12 +51,9 @@
         >
           <app-icon [name]="item.icon" [size]="16" />
           <span>{{ "nav." + item.view | t }}</span>
-          @if (badge(item)) {
-          <b
-            class="count"
-            [class.late]="item.counter === 'calendario' || item.counter === 'honorarios' || item.counter === 'certidoes' || item.counter === 'certificados'"
-            >{{ badge(item) }}</b
-          >
+          @if (dot(item)) {
+          <span class="dot" aria-hidden="true"></span>
+          <span class="sr-only">{{ "nav.attention" | t }}</span>
           }
         </button>
         }
@@ -87,6 +84,18 @@
           <app-icon name="logout" [size]="15" />{{ "auth.logout" | t }}
         </button>
       </div>
+      <button
+        type="button"
+        class="side-toggle"
+        aria-controls="side"
+        [attr.aria-expanded]="!collapsed"
+        [attr.aria-label]="
+          (collapsed ? 'nav.expandSidebar' : 'nav.collapseSidebar') | t
+        "
+        (click)="toggleSide()"
+      >
+        <app-icon [name]="collapsed ? 'right' : 'left'" [size]="16" />
+      </button>
     </footer>
   </aside>
 

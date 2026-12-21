@@ -27,6 +27,7 @@
   text-decoration: none;
   font: 500 24px/1 var(--font-display);
   letter-spacing: -0.01em;
+  position: relative;
 }
 .competence {
   display: flex;
@@ -62,6 +63,9 @@
   flex-direction: column;
   gap: 14px;
   flex: 1;
+}
+.group {
+  position: relative;
 }
 .group h2 {
   margin: 0 8px 4px;
@@ -107,19 +111,28 @@
 .item span {
   flex: 1;
 }
-.count {
-  min-width: 22px;
-  padding: 1px 6px;
-  border-radius: 10px;
-  background: var(--hair);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-align: center;
-  color: var(--wine-700);
+.item .dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--late);
 }
-.count.late {
-  background: #f3d6d2;
-  color: var(--late);
+.side-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  transition: background 140ms var(--ease);
+}
+.side-toggle:hover {
+  background: var(--panel);
+  color: var(--ink);
 }
 .foot {
   display: flex;
@@ -138,6 +151,7 @@
   background: transparent;
   text-align: left;
   min-width: 0;
+  position: relative;
 }
 .firm:hover,
 .firm.on {
@@ -191,6 +205,55 @@
 .sheet,
 .sheet-back {
   display: none;
+}
+
+/* rail (desktop): sidebar recolhida para ícones; mobile (<900px) fica intocado */
+@media (min-width: 900px) {
+  .shell {
+    transition: grid-template-columns 200ms var(--ease);
+  }
+  .shell.rail {
+    grid-template-columns: 64px 1fr;
+  }
+  .brand span,
+  .group h2,
+  .item span,
+  .firm span {
+    white-space: nowrap;
+    transition:
+      opacity 160ms var(--ease),
+      visibility 0s;
+  }
+  .rail .brand span,
+  .rail .group h2,
+  .rail .item span,
+  .rail .firm span {
+    position: absolute;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 140ms var(--ease),
+      visibility 0s 140ms;
+  }
+  .rail .brand {
+    padding: 0 5px;
+  }
+  .rail .item {
+    padding: 0 12px;
+  }
+  .rail .dot {
+    position: absolute;
+    top: 7px;
+    right: 6px;
+  }
+  .rail .competence,
+  .rail app-client-search,
+  .rail .foot-row {
+    display: none;
+  }
+  .rail .firm {
+    padding: 6px 5px;
+  }
 }
 
 @media (max-width: 899px) {

@@ -20,6 +20,14 @@
 .combo-btn:hover {
   border-color: var(--wine-400);
 }
+.combo-btn:focus-visible {
+  border-color: var(--copper);
+}
+.combo-btn:disabled {
+  background: var(--panel);
+  border-color: var(--hair);
+  color: var(--muted);
+}
 .combo-text {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -47,6 +55,9 @@
   border: 1px solid var(--hair);
   border-radius: 6px;
   font: inherit;
+}
+.combo-search:focus-visible {
+  border-color: var(--copper);
 }
 .opt {
   display: flex;

@@ -28,6 +28,7 @@ import type { Option } from "../core/types";
       [attr.aria-expanded]="open"
       [attr.aria-label]="label || null"
       [attr.id]="inputId || null"
+      [attr.aria-invalid]="invalid ? true : null"
       [disabled]="disabled"
       (click)="toggle()"
       (keydown)="onKey($event)"
@@ -82,6 +83,7 @@ export class Combobox {
   @Input() label = "";
   @Input() inputId = "";
   @Input() disabled = false;
+  @Input() invalid = false;
   @Output() valueChange = new EventEmitter<string>();
   @ViewChild("btn") btn?: ElementRef<HTMLButtonElement>;
   @ViewChild("pop") set pop(el: ElementRef<HTMLElement> | undefined) {

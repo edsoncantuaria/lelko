@@ -60,6 +60,15 @@ export const NAV: NavGroup[] = [
 ];
 const BOTTOM: ViewKey[] = ["mesa", "calendario", "tarefas", "clientes"];
 
+/** Contadores que são exceção acionável; volume normal (mesa, tarefas, clientes) não vira ponto. */
+const DOT_COUNTERS: (keyof Counters)[] = [
+  "calendario",
+  "certidoes",
+  "certificados",
+  "honorarios",
+];
+const SIDE_KEY = "lelko.side";
+
 /** Casca do app: sidebar de competência no desktop, barra inferior + "Mais" no celular. */
 @Component({
   selector: "app-shell",
@@ -92,11 +101,21 @@ export class Shell {
   s = inject(Store);
   nav = NAV;
   bottom = BOTTOM;
+  collapsed = localStorage.getItem(SIDE_KEY) === "rail";
   get count(): Counters {
     return counters(this.s);
   }
-  badge(item: NavItem): number {
-    return item.counter ? this.count[item.counter] : 0;
+  /** Ponto de status sem número: só onde há pendência real (> 0). */
+  dot(item: NavItem): boolean {
+    return (
+      !!item.counter &&
+      DOT_COUNTERS.includes(item.counter) &&
+      this.count[item.counter] > 0
+    );
+  }
+  toggleSide() {
+    this.collapsed = !this.collapsed;
+    localStorage.setItem(SIDE_KEY, this.collapsed ? "rail" : "full");
   }
   iconOf(view: ViewKey) {
     return (

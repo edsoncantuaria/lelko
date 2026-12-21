@@ -92,6 +92,17 @@ input:hover,
 textarea:hover {
   border-color: var(--wine-400);
 }
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--copper);
+}
+input:disabled,
+textarea:disabled {
+  background: var(--panel);
+  border-color: var(--hair);
+  color: var(--muted);
+  cursor: not-allowed;
+}
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -158,9 +169,16 @@ footer {
   background: #fff;
   color: var(--on-copper);
 }
+.check:hover {
+  border-color: var(--copper);
+}
 .check.on {
   background: var(--copper);
   border-color: var(--copper);
+}
+.check.on:hover {
+  background: #c8813f;
+  border-color: #c8813f;
 }
 .rm {
   display: grid;

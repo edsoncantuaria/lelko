@@ -19,6 +19,9 @@
 .date-btn:hover {
   border-color: var(--wine-400);
 }
+.date-btn:focus-visible {
+  border-color: var(--copper);
+}
 .placeholder {
   color: var(--muted);
 }

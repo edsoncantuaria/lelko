@@ -157,6 +157,22 @@ a {
 .input:hover {
   border-color: var(--wine-400);
 }
+.field-input:focus-visible,
+.input:focus-visible {
+  border-color: var(--copper);
+}
+.field-input:disabled,
+.input:disabled {
+  background: var(--panel);
+  border-color: var(--hair);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+/* busca sem o botão de limpar nativo do navegador */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
 .field.invalid .combo-btn,
 .field.invalid .date-btn {
   border-color: var(--late);
@@ -219,6 +235,13 @@ a {
 }
 .seg button + button {
   border-left: 1px solid var(--hair);
+}
+.seg button:not([aria-pressed="true"]):hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+.seg button[aria-pressed="true"]:hover {
+  background: var(--wine-800);
 }
 .seg button[aria-pressed="true"] {
   background: var(--wine-900);

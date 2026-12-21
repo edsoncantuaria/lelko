@@ -18,6 +18,9 @@ export const en: Record<Key, string> = {
   "nav.honorarios": "Fees",
   "nav.relatorio": "Report",
   "nav.conta": "Account",
+  "nav.attention": "Pending items",
+  "nav.collapseSidebar": "Collapse menu",
+  "nav.expandSidebar": "Expand menu",
 
   "common.language": "Language",
   "common.loading": "Loading",

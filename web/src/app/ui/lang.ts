@@ -13,7 +13,6 @@ import { Store } from "../core/store";
           type="button"
           [attr.aria-label]="l.name"
           [attr.aria-pressed]="s.lang === l.value"
-          [title]="l.name"
           (click)="s.setLang(l.value)"
         >
           <img [src]="l.flag" alt="" width="20" height="14" />

@@ -16,6 +16,9 @@ export const pt = {
   "nav.honorarios": "Honorários",
   "nav.relatorio": "Relatório",
   "nav.conta": "Conta",
+  "nav.attention": "Pendências",
+  "nav.collapseSidebar": "Recolher menu",
+  "nav.expandSidebar": "Expandir menu",
 
   "common.language": "Idioma",
   "common.loading": "Carregando",
