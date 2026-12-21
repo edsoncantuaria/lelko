@@ -70,3 +70,13 @@ npm run screenshots
 `npm run build` gera `dist/` (servidor) e `dist-web/browser/` (interface). Execute `node dist/main.js` atrás de proxy HTTPS. O workflow `.github/workflows/ci.yml` roda o mesmo gate.
 
 Licença: [MIT](LICENSE). Ícones: [Lucide](https://lucide.dev) (ISC); bandeiras: flag-icons (MIT).
+
+## Ecossistema
+
+Funciona completo sozinho. Integração declarada, onde há fluxo real: lead de
+captação entra pelo hub de conversa (Ostiva) e vira cliente aqui
+(`lead.criado`); honorário cobrado e obrigação concluída saem como evento
+assinado pelo barramento de webhooks (Nuncia), por exemplo `cobranca.paga` e
+`tarefa.concluida`. Hoje o produto é conectável pela API HTTP e pelos
+webhooks assinados de pagamento; o conector entre produtos ainda não está
+implementado e nenhuma tela depende dele.
