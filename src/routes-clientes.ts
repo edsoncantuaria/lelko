@@ -1,7 +1,13 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { dateStr, str, type Context } from "./context.js";
-import { REGIMES, daysUntil, planOf, validityState } from "./domain.js";
+import {
+  REGIMES,
+  daysUntil,
+  documentDigits,
+  planOf,
+  validityState,
+} from "./domain.js";
 import {
   HttpError,
   hashPassword,
@@ -27,6 +33,22 @@ const clientSchema = z.object({
 
 export function registerClientes(app: Hono, ctx: Context) {
   const { db, auth, body, param, own, now } = ctx;
+
+  /** CNPJ/CPF com 11 ou 14 dígitos e sem repetir dentro do escritório. */
+  const checkDocument = (firmId: string, document: string, selfId = "") => {
+    const digits = documentDigits(document);
+    if (!digits) return;
+    const others = db.all<{ document: string }>(
+      "SELECT document FROM clients WHERE firm_id = ? AND id != ?",
+      firmId,
+      selfId,
+    );
+    if (others.some((o) => o.document.replace(/\D/g, "") === digits))
+      throw new HttpError(
+        409,
+        "Já existe cliente com esse CNPJ/CPF neste escritório.",
+      );
+  };
 
   app.get("/api/clients", (c) => {
     const me = auth(c);
@@ -69,6 +91,7 @@ export function registerClientes(app: Hono, ctx: Context) {
         `O plano ${plan.name} aceita até ${plan.maxClients} clientes ativos. Troque de plano para cadastrar mais.`,
       );
     if (input.responsibleId) own("users", input.responsibleId, me.firmId);
+    checkDocument(me.firmId, input.document);
     const clientId = id("cli");
     db.run(
       `INSERT INTO clients (id, firm_id, name, document, regime, segment, email, phone,
@@ -97,6 +120,7 @@ export function registerClientes(app: Hono, ctx: Context) {
     own("clients", param(c), me.firmId);
     const input = await body(c, clientSchema);
     if (input.responsibleId) own("users", input.responsibleId, me.firmId);
+    checkDocument(me.firmId, input.document, param(c));
     db.run(
       `UPDATE clients SET name=?, document=?, regime=?, segment=?, email=?, phone=?,
        contact_name=?, contact_photo=?, responsible_id=?, logo=?, notes=? WHERE id=?`,

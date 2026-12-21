@@ -1,34 +1,36 @@
-# Brivra
+# Lelko
 
-Escritório de contabilidade: clientes por regime tributário, obrigações e vencimentos por competência, documentos, tarefas, honorários, certidões e certificados digitais em um só calendário.
+Escritório de contabilidade por competência: clientes por regime tributário, obrigações e vencimentos, documentos, tarefas, honorários com recibo, certidões e certificados digitais.
 
 [English](README.en.md) · [Español](README.es.md) · [Português](README.pt-BR.md)
 
-![Calendário de vencimentos](capturas/calendario-1440.png)
-![Clientes e certificados](capturas/clientes-1440.png)
-![Obrigações da competência](capturas/obrigacoes-1440.png)
-![Relatório de entregas](capturas/relatorio-1440.png)
+<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Lelko"></p>
 
-## Funcionalidades
+![Landing](capturas/landing-1440.png)
+![Prova por regime](capturas/landing-prova-1440.png)
+![Mesa de competência](capturas/sistema-mesa-1440.png)
+![Honorários](capturas/sistema-honorarios-1440.png)
+<p><img src="capturas/sistema-mesa-390.png" width="260" alt="Mesa 390"> <img src="capturas/landing-390.png" width="260" alt="Landing 390"></p>
 
-- **Clientes** com logo, regime tributário (MEI, Simples Nacional, lucro presumido, lucro real), responsável no escritório, contato com foto e certificado digital com alerta de validade. Só os metadados do certificado ficam guardados — nunca a senha dele.
-- **Obrigações fiscais** geradas por competência e regime: DAS/DAS-MEI, DCTFWeb, folha e eSocial, EFD-Reinf, FGTS Digital, EFD Contribuições, EFD ICMS/IPI, IRPJ/CSLL, DEFIS, DASN-SIMEI, SPED ECD e ECF, com vencimento, responsável, protocolo e situação (pendente, em andamento, entregue, entregue atrasada, atrasada, dispensada). Gerar de novo não duplica.
-- **Calendário de vencimentos** do mês com o painel do dia, alertas de certidões e certificados vencendo, e lembrete por e-mail (SMTP).
-- **Documentos** por cliente e competência, com categoria, busca e download.
-- **Tarefas** por competência com checklist, responsável, prazo e atraso.
-- **Honorários**: contrato mensal por cliente, geração da cobrança da competência, recebimento parcial, inadimplência e reajuste percentual.
-- **Certidões negativas** (federal, estadual, municipal, FGTS, trabalhista, falência) com validade, alerta e arquivo.
-- **Relatório de entregas** por período, cliente e responsável, com honorários e validades.
-- **Planos** com limite de clientes e usuários e cobrança Pix, Stripe ou Mercado Pago de 1 a 12x, com pagamento parcial e webhook assinado.
-- Interface em português, inglês e espanhol, com componentes próprios (sem UI nativa visível) e barra inferior no celular.
+## O que faz
 
-## Stack
+- **Mesa de competência**: obrigações do mês escolhido (DAS, DCTFWeb, eSocial, EFD, SPED, DEFIS e outras) geradas por regime (MEI, Simples, Presumido, Real) sem duplicar; iniciar, entregar com protocolo, remarcar vencimento, dispensar, cancelar e reabrir.
+- **Clientes** com logo, CNPJ/CPF, responsável e ficha em gaveta que reúne obrigações, tarefas, honorário, documentos e validades.
+- **Tarefas** com checklist, remarcar, concluir e cancelar (cancelada sai das contagens de aberta e atraso).
+- **Documentos** por cliente, categoria e competência, com download.
+- **Honorários**: contrato mensal, geração por competência, recebimento parcial, **recibo** imprimível/baixável, cancelamento de cobrança sem apagar o que já foi recebido e reajuste.
+- **Certidões e certificados**: validade com alerta; só metadados do certificado, nunca arquivo nem senha.
+- **Relatório e exportação**: entregas por cliente e responsável, CSV por área e backup JSON (opcionalmente com anexos).
+- **Calendário** de vencimentos, **plano** com cobrança Pix, Stripe ou Mercado Pago, equipe com papéis.
+- Interface em português, inglês e espanhol (seletor por bandeira), componentes próprios sem UI nativa, barra inferior no celular.
 
-Angular 20 (TypeScript) + Hono + `node:sqlite`, Vitest e Playwright. Sem serviço externo obrigatório: e-mail e pagamento são configurados por variáveis de ambiente e, sem configuração, a operação falha com erro claro — nunca com modo de demonstração.
+## Identidade
+
+Vinho profundo `#3D1220` no campo e na sidebar de competência, cobre `#B87333` só na ação primária, no item ativo e no carimbo; Newsreader nos títulos e Instrument Sans na interface; ícones Lucide, com o glifo Stamp em selo de canto dobrado como marca.
 
 ## Como rodar
 
-Requer Node.js 22.5 ou mais novo.
+Node.js 22.5 ou mais novo.
 
 ```bash
 npm ci
@@ -36,36 +38,35 @@ npm run build
 npm start          # http://localhost:4173
 ```
 
-Para ver com dados fictícios rotulados (opcional, nunca ligado por padrão):
+Dados fictícios rotulados, só para conhecer (nunca por padrão): `SEED_DEMO=1 npm start` (usuário `capturas@lelko.example.com`, senha em `src/seed.ts`).
 
-```bash
-SEED_DEMO=1 npm start
-```
+## Configuração e produção
 
-## Configuração
-
-Copie `.env.example` e defina no ambiente do processo:
+Copie `.env.example`. Em produção:
 
 | Variável | Para quê |
 | --- | --- |
-| `PORT`, `DATABASE_PATH`, `APP_URL` | Porta, arquivo SQLite e URL pública (links de recuperação) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Recuperação de senha e lembretes de vencimento |
-| `PIX_KEY`, `PIX_CITY` | Cobrança do plano por Pix (copia e cola) |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Checkout e webhook da Stripe (`/api/webhooks/stripe`) |
-| `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | Checkout e webhook do Mercado Pago (`/api/webhooks/mercadopago`) |
+| `NODE_ENV=production` | Trava a demonstração: `SEED_DEMO` é ignorado sem `ALLOW_DEMO_SEED=1` |
+| `PORT`, `DATABASE_PATH`, `APP_URL` | Porta, arquivo SQLite (disco persistente) e URL pública dos links de recuperação |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Recuperação de senha e lembretes |
+| `PIX_KEY`, `PIX_CITY` | Cobrança do plano por Pix |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe (`/api/webhooks/stripe`) |
+| `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | Mercado Pago (`/api/webhooks/mercadopago`) |
+
+Sem SMTP ou provedor configurado, a operação responde com erro claro; não existe modo de mentira.
 
 ## Verificação
 
 ```bash
-npm run check      # typecheck + lint + format:check
-npm test           # Vitest
-npm run test:e2e   # Playwright, fluxo completo em 1440 e 390
+npm run check      # tipos, lint e formatação
+npm test           # Vitest: API, jornada entre telas e idiomas
+npm run test:e2e   # Playwright: landing, fluxo com dado criado na tela, relogar, isolamento e 390
 npm run build
 npm run screenshots
 ```
 
 ## Deploy
 
-`npm run build` gera `dist/` (servidor) e `dist-web/browser/` (interface). Rode `node dist/main.js` atrás do seu proxy HTTPS, com `DATABASE_PATH` em disco persistente e as variáveis acima definidas. O arquivo `.github/workflows/ci.yml` roda o mesmo gate em Node 24.22.3.
+`npm run build` gera `dist/` (servidor) e `dist-web/browser/` (interface). Execute `node dist/main.js` atrás de proxy HTTPS. O workflow `.github/workflows/ci.yml` roda o mesmo gate.
 
-Licença: [MIT](LICENSE).
+Licença: [MIT](LICENSE). Ícones: [Lucide](https://lucide.dev) (ISC); bandeiras: flag-icons (MIT).

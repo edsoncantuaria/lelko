@@ -1,0 +1,22 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+:host(.tone-ok) {
+  color: var(--ok);
+}
+:host(.tone-late) {
+  color: var(--late);
+}
+:host(.tone-warn) {
+  color: var(--warn);
+}
+:host(.tone-open) {
+  color: var(--wine-700);
+}
+:host(.tone-off) {
+  color: var(--muted);
+}

@@ -165,16 +165,24 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
         amountCents: money.default(0),
         notes: str(400),
         deliveredAt: dateStr,
+        dueDate: dateStr,
       }),
     );
     if (input.responsibleId) own("users", input.responsibleId, me.firmId);
+    if (input.status === "entregue" && !input.protocol)
+      throw new HttpError(400, "Informe o protocolo para registrar a entrega.");
+    const current = db.get<{ dueDate: string }>(
+      "SELECT due_date AS dueDate FROM obligations WHERE id = ?",
+      param(c),
+    )!;
     const deliveredAt =
       input.status === "entregue"
         ? input.deliveredAt || today()
         : input.deliveredAt;
     db.run(
-      `UPDATE obligations SET status=?, responsible_id=?, protocol=?, amount_cents=?,
+      `UPDATE obligations SET due_date=?, status=?, responsible_id=?, protocol=?, amount_cents=?,
        notes=?, delivered_at=? WHERE id=?`,
+      input.dueDate || current.dueDate,
       input.status,
       input.responsibleId,
       input.protocol,
@@ -211,7 +219,7 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
        FROM tasks t LEFT JOIN clients cl ON cl.id = t.client_id
        LEFT JOIN users u ON u.id = t.responsible_id
        WHERE t.firm_id = ? AND (? = '' OR t.competence = ?)
-       ORDER BY t.status = 'concluida', t.due_date, t.title`,
+       ORDER BY t.status IN ('concluida','cancelada'), t.due_date, t.title`,
       me.firmId,
       competence,
       competence,
@@ -223,7 +231,8 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
           label: string;
           done: boolean;
         }[],
-        late: r.status !== "concluida" && r.dueDate < today(),
+        late:
+          !["concluida", "cancelada"].includes(r.status) && r.dueDate < today(),
       })),
     });
   });

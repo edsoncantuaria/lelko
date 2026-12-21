@@ -1,0 +1,239 @@
+@if (s.modal; as m) {
+<div class="backdrop" (mousedown)="closeModal()">
+  <form
+    #dialog
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dlg-title"
+    novalidate
+    (mousedown)="$event.stopPropagation()"
+    (ngSubmit)="submit()"
+  >
+    <header>
+      <h2 id="dlg-title">{{ m.title }}</h2>
+      <button
+        type="button"
+        class="close"
+        [attr.aria-label]="'common.close' | t"
+        (click)="closeModal()"
+      >
+        <app-icon name="x" [size]="18" />
+      </button>
+    </header>
+    @if (m.intro) {
+    <p class="intro">{{ m.intro }}</p>
+    }
+    <div class="grid">
+      @for (f of m.fields; track f.key) {
+      <div class="field" [class.half]="f.half" [class.invalid]="errors[f.key]">
+        <label [attr.for]="'f-' + f.key"
+          >{{ f.label }}@if (f.required) {<span aria-hidden="true"> *</span
+          >}</label
+        >
+        @switch (f.type) { @case ("select") {
+        <app-combobox
+          [inputId]="'f-' + f.key"
+          [label]="f.label"
+          [options]="f.options ?? []"
+          [value]="val(f.key)"
+          (valueChange)="set(f.key, $event)"
+        />
+        } @case ("date") {
+        <app-date
+          [inputId]="'f-' + f.key"
+          [label]="f.label"
+          [value]="val(f.key)"
+          (valueChange)="set(f.key, $event)"
+        />
+        } @case ("month") {
+        <app-date
+          mode="month"
+          [clearable]="false"
+          [inputId]="'f-' + f.key"
+          [label]="f.label"
+          [value]="val(f.key)"
+          (valueChange)="set(f.key, $event)"
+        />
+        } @case ("photo") {
+        <app-file
+          kind="photo"
+          [value]="val(f.key)"
+          [name]="val('name')"
+          (picked)="picked(f, $event)"
+        />
+        } @case ("file") {
+        <app-file
+          kind="file"
+          [value]="val(f.key)"
+          [fileName]="val(f.key + 'Name')"
+          (picked)="picked(f, $event)"
+        />
+        } @case ("textarea") {
+        <textarea
+          [id]="'f-' + f.key"
+          rows="3"
+          [ngModel]="val(f.key)"
+          (ngModelChange)="set(f.key, $event)"
+          [ngModelOptions]="{ standalone: true }"
+        ></textarea>
+        } @case ("checklist") {
+        <ul class="checklist">
+          @for (item of checklist; track $index) {
+          <li>
+            <button
+              type="button"
+              class="check"
+              [class.on]="item.done"
+              role="checkbox"
+              [attr.aria-checked]="item.done"
+              [attr.aria-label]="item.label"
+              (click)="toggleItem($index)"
+            >
+              @if (item.done) {<app-icon
+                name="check"
+                [size]="13"
+                stroke="2.5"
+              />}
+            </button>
+            <span [class.done]="item.done">{{ item.label }}</span>
+            <button
+              type="button"
+              class="rm"
+              [attr.aria-label]="'common.remove' | t"
+              (click)="removeItem($index)"
+            >
+              <app-icon name="x" [size]="14" />
+            </button>
+          </li>
+          }
+        </ul>
+        <div class="add">
+          <input
+            [id]="'f-' + f.key"
+            [placeholder]="'form.addItem' | t"
+            [(ngModel)]="newItem"
+            [ngModelOptions]="{ standalone: true }"
+            (keydown.enter)="$event.preventDefault(); addItem()"
+          />
+          <button type="button" class="btn btn-ghost" (click)="addItem()">
+            {{ "common.add" | t }}
+          </button>
+        </div>
+        } @case ("document") {
+        <input
+          [id]="'f-' + f.key"
+          inputmode="numeric"
+          autocomplete="off"
+          [ngModel]="val(f.key)"
+          (ngModelChange)="onDocument(f.key, $event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        } @case ("money") {
+        <input
+          [id]="'f-' + f.key"
+          inputmode="decimal"
+          class="num"
+          [ngModel]="val(f.key)"
+          (ngModelChange)="set(f.key, $event)"
+          (blur)="formatMoney(f.key)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        } @default {
+        <input
+          [id]="'f-' + f.key"
+          [type]="f.type"
+          [attr.inputmode]="f.type === 'number' ? 'numeric' : null"
+          [attr.autocomplete]="f.type === 'password' ? 'new-password' : 'off'"
+          [ngModel]="val(f.key)"
+          (ngModelChange)="set(f.key, $event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        } } @if (errors[f.key]) {
+        <span class="err" role="alert">{{ errors[f.key] | t }}</span>
+        } @else if (f.hint) {
+        <span class="hint">{{ f.hint }}</span>
+        }
+      </div>
+      }
+    </div>
+    @if (formError) {
+    <p class="form-error" role="alert">
+      <app-icon name="alert" [size]="15" /> {{ formError }}
+    </p>
+    }
+    <footer>
+      <button type="button" class="btn btn-ghost" (click)="closeModal()">
+        {{ "common.cancel" | t }}
+      </button>
+      <button
+        type="submit"
+        class="btn"
+        [class.btn-primary]="!m.danger"
+        [class.btn-danger]="m.danger"
+        [disabled]="busy"
+      >
+        {{ m.submit }}
+      </button>
+    </footer>
+  </form>
+</div>
+} @if (s.confirm; as c) {
+<div class="backdrop" (mousedown)="closeConfirm()">
+  <div
+    #dialog
+    class="dialog small"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="cf-title"
+    aria-describedby="cf-body"
+    (mousedown)="$event.stopPropagation()"
+  >
+    <header>
+      <h2 id="cf-title">{{ c.title }}</h2>
+    </header>
+    <p id="cf-body" class="intro">{{ c.body }}</p>
+    <footer>
+      <button type="button" class="btn btn-ghost" (click)="closeConfirm()">
+        {{ "common.cancel" | t }}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-primary]="!c.danger"
+        [class.btn-danger]="c.danger"
+        [disabled]="busy"
+        (click)="confirmRun()"
+      >
+        {{ c.confirm }}
+      </button>
+    </footer>
+  </div>
+</div>
+}
+
+<div class="toasts" aria-live="polite">
+  @for (t of s.toasts; track t.id) {
+  <div
+    class="toast"
+    [class.error]="t.error"
+    [attr.role]="t.error ? 'alert' : 'status'"
+  >
+    <app-icon [name]="t.error ? 'alert' : 'check-circle'" [size]="16" />
+    <span>{{ t.text }}</span>
+    @if (t.action) {
+    <button type="button" class="act" (click)="t.action.run(); s.dismiss(t.id)">
+      {{ t.action.label }}
+    </button>
+    }
+    <button
+      type="button"
+      class="x"
+      [attr.aria-label]="'common.close' | t"
+      (click)="s.dismiss(t.id)"
+    >
+      <app-icon name="x" [size]="14" />
+    </button>
+  </div>
+  }
+</div>

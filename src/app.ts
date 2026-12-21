@@ -4,8 +4,10 @@ import { z } from "zod";
 import { createContext, type AppDeps } from "./context.js";
 import { PLANS } from "./domain.js";
 import { registerClientes } from "./routes-clientes.js";
+import { registerExport } from "./routes-export.js";
 import { registerHonorarios } from "./routes-honorarios.js";
 import { registerObrigacoes } from "./routes-obrigacoes.js";
+import { registerRecibos } from "./routes-recibos.js";
 import {
   HttpError,
   hashPassword,
@@ -38,7 +40,7 @@ export function createApp(deps: AppDeps) {
     return c.json({ error: "Algo falhou aqui dentro. Tente de novo." }, 500);
   });
 
-  app.get("/api/health", (c) => c.json({ ok: true, app: "brivra" }));
+  app.get("/api/health", (c) => c.json({ ok: true, app: "lelko" }));
   app.get("/api/plans", (c) => c.json({ plans: PLANS }));
 
   const startSession = (c: never, userId: string) => {
@@ -49,9 +51,10 @@ export function createApp(deps: AppDeps) {
       userId,
       new Date(now().getTime() + 30 * 864e5).toISOString(),
     );
-    setCookie(c, "brivra_session", session, {
+    setCookie(c, "lelko_session", session, {
       httpOnly: true,
       sameSite: "Lax",
+      secure: paymentEnv.appUrl.startsWith("https://"),
       path: "/",
       maxAge: 30 * 86400,
     });
@@ -114,9 +117,9 @@ export function createApp(deps: AppDeps) {
   });
 
   app.post("/api/auth/logout", (c) => {
-    const cookie = getCookie(c, "brivra_session");
+    const cookie = getCookie(c, "lelko_session");
     if (cookie) db.run("DELETE FROM sessions WHERE token = ?", cookie);
-    deleteCookie(c, "brivra_session", { path: "/" });
+    deleteCookie(c, "lelko_session", { path: "/" });
     return c.json({ ok: true });
   });
 
@@ -136,7 +139,7 @@ export function createApp(deps: AppDeps) {
     );
     await sendMail(
       input.email.toLowerCase(),
-      "Recuperar senha no Brivra",
+      "Recuperar senha no Lelko",
       `Você pediu para recuperar sua senha.\n\nAbra ${paymentEnv.appUrl}/?reset=${reset} em até 1 hora e escolha uma nova senha.\nSe não foi você, ignore este e-mail.`,
     );
     return c.json({ ok: true });
@@ -188,5 +191,7 @@ export function createApp(deps: AppDeps) {
   registerClientes(app, ctx);
   registerObrigacoes(app, ctx);
   registerHonorarios(app, ctx);
+  registerRecibos(app, ctx);
+  registerExport(app, ctx);
   return app;
 }

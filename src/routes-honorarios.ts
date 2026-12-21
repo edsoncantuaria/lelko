@@ -4,6 +4,7 @@ import { dateStr, money, type Context } from "./context.js";
 import {
   PLANS,
   daysUntil,
+  effectiveCents,
   feeStatus,
   obligationState,
   parseCompetence,
@@ -41,21 +42,38 @@ export function registerHonorarios(app: Hono, ctx: Context) {
         amountCents: number;
         paidCents: number;
         dueDate: string;
+        canceledAt: string;
       }
     >(
       `SELECT f.id, f.client_id AS clientId, f.competence, f.amount_cents AS amountCents,
        f.paid_cents AS paidCents, f.due_date AS dueDate, f.paid_at AS paidAt,
+       f.canceled_at AS canceledAt, f.cancel_reason AS cancelReason,
        cl.name AS clientName, cl.logo AS clientLogo
        FROM fee_charges f JOIN clients cl ON cl.id = f.client_id
        WHERE f.firm_id = ? ORDER BY f.due_date DESC, cl.name`,
       me.firmId,
     );
+    const payments = db.all(
+      `SELECT p.id, p.charge_id AS chargeId, p.client_id AS clientId, p.amount_cents AS amountCents,
+       p.paid_on AS paidOn, p.number, p.balance_cents AS balanceCents
+       FROM fee_payments p WHERE p.firm_id = ? ORDER BY p.created_at DESC`,
+      me.firmId,
+    );
     return c.json({
       contracts,
+      payments,
       charges: chargeRows.map((r) => ({
         ...r,
-        balanceCents: Math.max(0, r.amountCents - r.paidCents),
-        status: feeStatus(r.amountCents, r.paidCents, r.dueDate, today()),
+        balanceCents: r.canceledAt
+          ? 0
+          : Math.max(0, r.amountCents - r.paidCents),
+        status: feeStatus(
+          r.amountCents,
+          r.paidCents,
+          r.dueDate,
+          today(),
+          !!r.canceledAt,
+        ),
       })),
     });
   });
@@ -182,18 +200,89 @@ export function registerHonorarios(app: Hono, ctx: Context) {
     const me = auth(c);
     own("fee_charges", param(c), me.firmId);
     const input = await body(c, z.object({ amountCents: money.min(1) }));
+    const row = db.get<{
+      clientId: string;
+      amountCents: number;
+      paidCents: number;
+      canceledAt: string;
+    }>(
+      `SELECT client_id AS clientId, amount_cents AS amountCents, paid_cents AS paidCents,
+       canceled_at AS canceledAt FROM fee_charges WHERE id = ?`,
+      param(c),
+    )!;
+    if (row.canceledAt)
+      throw new HttpError(409, "Cobrança cancelada: reabra antes de receber.");
+    if (row.paidCents >= row.amountCents)
+      throw new HttpError(409, "Essa cobrança já está quitada.");
+    const paid = Math.min(row.amountCents, row.paidCents + input.amountCents);
+    const applied = paid - row.paidCents;
+    const paymentId = id("pag");
+    db.tx(() => {
+      db.run(
+        "UPDATE fee_charges SET paid_cents=?, paid_at=? WHERE id=?",
+        paid,
+        paid >= row.amountCents ? today() : "",
+        param(c),
+      );
+      const n = db.get<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM fee_payments WHERE firm_id = ?",
+        me.firmId,
+      )!.n;
+      db.run(
+        `INSERT INTO fee_payments (id, firm_id, charge_id, client_id, amount_cents, paid_on,
+         number, balance_cents, created_at) VALUES (?,?,?,?,?,?,?,?,?)`,
+        paymentId,
+        me.firmId,
+        param(c),
+        row.clientId,
+        applied,
+        today(),
+        `${today().slice(0, 4)}-${String(n + 1).padStart(4, "0")}`,
+        row.amountCents - paid,
+        nowIso(),
+      );
+    });
+    return c.json({
+      paymentId,
+      paidCents: paid,
+      balanceCents: row.amountCents - paid,
+    });
+  });
+
+  /** Cancela a cobrança sem apagar o que já foi recebido nem os recibos emitidos. */
+  app.post("/api/fees/charges/:id/cancel", async (c) => {
+    const me = auth(c);
+    own("fee_charges", param(c), me.firmId);
+    const input = await body(
+      c,
+      z.object({ reason: z.string().trim().max(200).default("") }),
+    );
     const row = db.get<{ amountCents: number; paidCents: number }>(
       "SELECT amount_cents AS amountCents, paid_cents AS paidCents FROM fee_charges WHERE id = ?",
       param(c),
     )!;
-    const paid = Math.min(row.amountCents, row.paidCents + input.amountCents);
+    if (row.paidCents >= row.amountCents)
+      throw new HttpError(
+        409,
+        "Cobrança quitada não se cancela: o recibo fica.",
+      );
     db.run(
-      "UPDATE fee_charges SET paid_cents=?, paid_at=? WHERE id=?",
-      paid,
-      paid >= row.amountCents ? today() : "",
+      "UPDATE fee_charges SET canceled_at=?, cancel_reason=? WHERE id=?",
+      today(),
+      input.reason,
       param(c),
     );
-    return c.json({ paidCents: paid, balanceCents: row.amountCents - paid });
+    return c.json({ ok: true });
+  });
+
+  app.post("/api/fees/charges/:id/reopen", (c) => {
+    const me = auth(c);
+    own("fee_charges", param(c), me.firmId);
+    db.run(
+      "UPDATE fee_charges SET canceled_at='', cancel_reason='' WHERE id=?",
+      param(c),
+    );
+    return c.json({ ok: true });
   });
 
   // ---------- Relatório de entregas e alertas ----------
@@ -239,6 +328,7 @@ export function registerHonorarios(app: Hono, ctx: Context) {
         }
       >();
       for (const r of withState) {
+        if (r.state === "cancelada") continue;
         const name = r[key];
         const entry = map.get(name) ?? {
           name,
@@ -258,14 +348,21 @@ export function registerHonorarios(app: Hono, ctx: Context) {
         (a, b) => b.late - a.late || a.name.localeCompare(b.name),
       );
     };
-    const feeRows = db.all<{
-      amountCents: number;
-      paidCents: number;
-      dueDate: string;
-    }>(
-      "SELECT amount_cents AS amountCents, paid_cents AS paidCents, due_date AS dueDate FROM fee_charges WHERE firm_id = ?",
-      me.firmId,
-    );
+    const feeRows = db
+      .all<{
+        amountCents: number;
+        paidCents: number;
+        dueDate: string;
+        canceled: number;
+      }>(
+        `SELECT amount_cents AS amountCents, paid_cents AS paidCents, due_date AS dueDate,
+         canceled_at != '' AS canceled FROM fee_charges WHERE firm_id = ?`,
+        me.firmId,
+      )
+      .map((r) => ({
+        ...r,
+        amountCents: effectiveCents(r.amountCents, r.paidCents, !!r.canceled),
+      }));
     const certidoes = db.all<{
       expiresAt: string;
       clientName: string;
@@ -285,7 +382,7 @@ export function registerHonorarios(app: Hono, ctx: Context) {
       me.firmId,
     );
     return c.json({
-      total: withState.length,
+      total: withState.filter((r) => r.state !== "cancelada").length,
       delivered: withState.filter((r) => r.state === "entregue").length,
       deliveredLate: withState.filter((r) => r.state === "entregue_atrasada")
         .length,
@@ -350,7 +447,7 @@ export function registerHonorarios(app: Hono, ctx: Context) {
       ? `Vencimentos até ${todaySP(limit)}:\n\n${lines.join("\n")}\n`
       : "Sem vencimento aberto nos próximos 7 dias.\n";
     for (const user of users)
-      await sendMail(user.email, "Vencimentos no Brivra", text);
+      await sendMail(user.email, "Vencimentos no Lelko", text);
     return c.json({ sent: users.length, obligations: rows.length });
   });
 
@@ -397,7 +494,7 @@ export function registerHonorarios(app: Hono, ctx: Context) {
         firmName: me.firmName,
         purpose: "plan",
         refId: plan.key,
-        title: `Brivra — plano ${plan.name}`,
+        title: `Lelko — plano ${plan.name}`,
         provider: input.provider,
         amountCents: input.amountCents,
         installments: input.installments,

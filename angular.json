@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "newProjectRoot": "projects",
   "projects": {
-    "brivra": {
+    "lelko": {
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -38,11 +38,10 @@
             ],
             "browser": "web/src/main.ts",
             "outputPath": "dist-web",
-            "styles": [
-              "web/src/styles.css"
-            ],
+            "styles": ["web/src/styles.css"],
             "tsConfig": "web/tsconfig.json",
-            "index": "web/src/index.html"
+            "index": "web/src/index.html",
+            "polyfills": ["zone.js"]
           }
         }
       },

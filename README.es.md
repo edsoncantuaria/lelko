@@ -1,34 +1,36 @@
-# Brivra
+# Lelko
 
-Estudio contable: clientes por régimen tributario, obligaciones y vencimientos por período, documentos, tareas, honorarios, certificados de deuda y certificados digitales en un solo calendario.
+Software para despachos contables organizado por período: clientes por régimen tributario, obligaciones y vencimientos, documentos, tareas, honorarios con recibo, certificaciones y certificados digitales.
 
-[Português](README.pt-BR.md) · [English](README.en.md)
+[Português](README.md) · [English](README.en.md) · [Español](README.es.md)
 
-![Calendario de vencimientos](capturas/calendario-1440.png)
-![Clientes y certificados](capturas/clientes-1440.png)
-![Obligaciones del período](capturas/obrigacoes-1440.png)
-![Informe de entregas](capturas/relatorio-1440.png)
+<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Lelko"></p>
 
-## Funcionalidades
+![Landing](capturas/landing-1440.png)
+![Prova por regime](capturas/landing-prova-1440.png)
+![Mesa de competência](capturas/sistema-mesa-1440.png)
+![Honorários](capturas/sistema-honorarios-1440.png)
+<p><img src="capturas/sistema-mesa-390.png" width="260" alt="Mesa 390"> <img src="capturas/landing-390.png" width="260" alt="Landing 390"></p>
 
-- **Clientes** con logo, régimen tributario brasileño (MEI, Simples Nacional, lucro presunto, lucro real), responsable del estudio, foto de contacto y certificado digital con alerta de validez. Solo se guardan los metadatos del certificado — nunca su contraseña.
-- **Obligaciones fiscales** generadas por período y régimen: DAS/DAS-MEI, DCTFWeb, nómina y eSocial, EFD-Reinf, FGTS Digital, EFD Contribuições, EFD ICMS/IPI, IRPJ/CSLL, DEFIS, DASN-SIMEI, SPED ECD y ECF, con vencimiento, responsable, protocolo y situación. Generar de nuevo no duplica.
-- **Calendario de vencimientos** del mes con panel del día, alertas de validez y recordatorios por correo (SMTP).
-- **Documentos** por cliente y período, con categoría, búsqueda y descarga.
-- **Tareas** por período con checklist, responsable, plazo y atraso.
-- **Honorarios**: contrato mensual por cliente, cobro del período, recepción parcial, mora y reajuste porcentual.
-- **Certificados de deuda** (federal, estadual, municipal, FGTS, laboral, quiebra) con validez, alerta y archivo.
-- **Informe de entregas** por período, cliente y responsable, con honorarios y validades.
-- **Planes** con límite de clientes y usuarios y cobro Pix, Stripe o Mercado Pago de 1 a 12 cuotas, con pago parcial y webhook firmado.
-- Interfaz en portugués, inglés y español, con componentes propios (sin UI nativa visible) y barra inferior en el celular.
+## Qué hace
 
-## Stack
+- **Mesa del período**: las obligaciones del mes elegido (DAS, DCTFWeb, eSocial, EFD, SPED, DEFIS y otras) generadas por régimen (MEI, Simples, Presunto, Real) sin duplicar; iniciar, entregar con protocolo, reprogramar, dispensar, cancelar y reabrir.
+- **Clientes** con logo, CNPJ/CPF, responsable y ficha lateral que reúne obligaciones, tareas, honorarios, documentos y vigencias.
+- **Tareas** con checklist, reprogramar, concluir y cancelar (la cancelada sale de los recuentos de abiertas y atrasadas).
+- **Documentos** por cliente, categoría y período, con descarga.
+- **Honorarios**: contrato mensual, generación por período, cobro parcial, **recibo** imprimible/descargable, cancelación de cobro sin borrar lo ya cobrado y reajuste.
+- **Certificaciones y certificados**: aviso de vigencia; solo metadatos del certificado, nunca archivo ni contraseña.
+- **Informe y exportación**: entregas por cliente y responsable, CSV por área y copia JSON (con adjuntos opcionales).
+- **Calendario** de vencimientos, **plan** con cobro por Pix, Stripe o Mercado Pago, roles del equipo.
+- Interfaz en portugués, inglés y español (selector por bandera), componentes propios sin UI nativa, barra inferior en el móvil.
 
-Angular 20 (TypeScript) + Hono + `node:sqlite`, Vitest y Playwright. Correo y pagos se configuran por variables de entorno; sin configuración, la operación falla con un error claro — nunca un modo de demostración.
+## Identidad
+
+Vino profundo `#3D1220` en el campo y la barra lateral del período, cobre `#B87333` solo en la acción principal, el elemento activo y el sello; Newsreader en títulos e Instrument Sans en la interfaz; iconos Lucide, con el glifo Stamp en un sello de esquina doblada como marca.
 
 ## Cómo ejecutar
 
-Requiere Node.js 22.5 o más nuevo.
+Node.js 22.5 o superior.
 
 ```bash
 npm ci
@@ -36,24 +38,35 @@ npm run build
 npm start          # http://localhost:4173
 ```
 
-Datos ficticios rotulados opcionales (nunca activados por defecto): `SEED_DEMO=1 npm start`.
+Datos ficticios rotulados, solo para explorar (nunca por defecto): `SEED_DEMO=1 npm start` (usuario `capturas@lelko.example.com`, contraseña en `src/seed.ts`).
 
-## Configuración
+## Configuración y producción
 
-Ver `.env.example`: `PORT`, `DATABASE_PATH`, `APP_URL`, `SMTP_*` para recuperación de contraseña y recordatorios, `PIX_KEY`/`PIX_CITY`, `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET` (webhook en `/api/webhooks/stripe`) y `MERCADOPAGO_ACCESS_TOKEN`/`MERCADOPAGO_WEBHOOK_SECRET` (webhook en `/api/webhooks/mercadopago`).
+Copie `.env.example`. En producción:
+
+| Variable | Para qué |
+| --- | --- |
+| `NODE_ENV=production` | Bloquea la demo: `SEED_DEMO` se ignora sin `ALLOW_DEMO_SEED=1` |
+| `PORT`, `DATABASE_PATH`, `APP_URL` | Puerto, archivo SQLite (disco persistente) y URL pública de los enlaces de recuperación |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Recuperación de contraseña y recordatorios |
+| `PIX_KEY`, `PIX_CITY` | Cobro del plan por Pix |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe (`/api/webhooks/stripe`) |
+| `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | Mercado Pago (`/api/webhooks/mercadopago`) |
+
+Sin SMTP ni proveedor configurado, la operación responde con un error claro; no existe modo simulado.
 
 ## Verificación
 
 ```bash
 npm run check
-npm test
-npm run test:e2e
+npm test           # Vitest: API, recorrido entre pantallas e idiomas
+npm run test:e2e   # Playwright: landing, flujo con datos creados en pantalla, reingreso, aislamiento y 390
 npm run build
 npm run screenshots
 ```
 
 ## Despliegue
 
-`npm run build` genera `dist/` (servidor) y `dist-web/browser/` (interfaz). Ejecutá `node dist/main.js` detrás de tu proxy HTTPS con `DATABASE_PATH` en disco persistente. `.github/workflows/ci.yml` ejecuta el mismo gate en Node 24.22.3.
+`npm run build` genera `dist/` (servidor) y `dist-web/browser/` (interfaz). Ejecute `node dist/main.js` detrás de un proxy HTTPS. `.github/workflows/ci.yml` corre el mismo gate.
 
-Licencia: [MIT](LICENSE).
+Licencia: [MIT](LICENSE). Iconos: [Lucide](https://lucide.dev) (ISC); banderas: flag-icons (MIT).
