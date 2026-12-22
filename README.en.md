@@ -2,7 +2,7 @@
 
 Accounting-firm software organized by period: clients by tax regime, obligations and deadlines, documents, tasks, fees with receipts, clearances and digital certificates.
 
-[Português](README.md) · [Español](README.es.md) · [English](README.en.md)
+[Português](README.pt-BR.md) · [Español](README.es.md) · [English](README.md)
 
 <p align="center"><img src="docs/assets/logo.svg" width="72" alt="Lelko"></p>
 
