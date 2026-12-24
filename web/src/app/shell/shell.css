@@ -4,7 +4,8 @@
 .shell {
   display: grid;
   grid-template-columns: 236px 1fr;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
 }
 .side {
   position: sticky;
@@ -17,6 +18,7 @@
   background: var(--ivory);
   border-right: 1px solid var(--hair);
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 .brand {
   display: flex;
@@ -88,7 +90,7 @@
   font-weight: 500;
   text-align: left;
   position: relative;
-  transition: background 140ms var(--ease);
+  transition: background 140ms var(--ease-natural);
 }
 .item:hover {
   background: var(--panel);
@@ -128,7 +130,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  transition: background 140ms var(--ease);
+  transition: background 140ms var(--ease-natural);
 }
 .side-toggle:hover {
   background: var(--panel);
@@ -142,6 +144,7 @@
   border-top: 1px solid var(--hair);
 }
 .firm {
+  transition: background 140ms var(--ease-natural);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -194,11 +197,65 @@
   padding: 4px 6px;
   border-radius: 6px;
 }
+.out {
+  transition:
+    color 140ms var(--ease-natural),
+    background 140ms var(--ease-natural);
+}
 .out:hover {
   color: var(--late);
 }
 .main {
   min-width: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.data-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 28px 0;
+  padding: 10px 12px;
+  border: 1px solid #e6b9b4;
+  border-radius: 8px;
+  background: #fbeeec;
+  color: #7a1f1a;
+}
+.data-error span {
+  flex: 1;
+  min-width: 200px;
+}
+.data-error .sm {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+.load-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 70;
+  background: linear-gradient(90deg, var(--copper), var(--wine-700));
+  transform-origin: left;
+  animation: loadLine 1s var(--ease-natural) infinite;
+}
+@keyframes loadLine {
+  0% {
+    transform: scaleX(0.1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleX(0.75);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.25;
+  }
 }
 .topbar,
 .bottom,
@@ -221,7 +278,7 @@
   .firm span {
     white-space: nowrap;
     transition:
-      opacity 160ms var(--ease),
+      opacity 160ms var(--ease-natural),
       visibility 0s;
   }
   .rail .brand span,
@@ -232,7 +289,7 @@
     opacity: 0;
     visibility: hidden;
     transition:
-      opacity 140ms var(--ease),
+      opacity 140ms var(--ease-natural),
       visibility 0s 140ms;
   }
   .rail .brand {
@@ -259,6 +316,16 @@
 @media (max-width: 899px) {
   .shell {
     display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .main {
+    height: auto;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+  .data-error {
+    margin: 12px 14px 0;
   }
   .side {
     display: none;
@@ -335,11 +402,13 @@
     left: 0;
     right: 0;
     bottom: 0;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    animation: up 220ms var(--ease-natural);
     padding: 12px 12px calc(68px + env(safe-area-inset-bottom));
     background: var(--ivory);
     border-radius: 14px 14px 0 0;
     border-top: 1px solid var(--hair);
-    animation: up 220ms var(--ease);
   }
   .sheet .item {
     min-height: 44px;

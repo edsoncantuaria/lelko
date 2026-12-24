@@ -87,6 +87,10 @@
         @if (s.authMode !== "login") {
         <span class="hint">{{ "auth.passwordHint" | t }}</span> }
       </div>
+      } @if (s.authNotice) {
+      <p class="msg err" role="alert">
+        <app-icon name="alert" [size]="16" />{{ s.authNotice }}
+      </p>
       } @if (error) {
       <p class="msg err" role="alert">
         <app-icon name="alert" [size]="16" />{{ error }}

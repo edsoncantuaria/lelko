@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { dateStr, money, str, type Context } from "./context.js";
+import { dateStr, isoDate, money, str, type Context } from "./context.js";
 import {
   CERTIDAO_KINDS,
   DOC_CATEGORIES,
@@ -113,7 +113,7 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
         code: z.string().trim().min(1).max(40),
         name: z.string().trim().min(2).max(160),
         competence: z.string().min(7).max(7),
-        dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        dueDate: isoDate,
         responsibleId: str(60),
         amountCents: money.default(0),
         notes: str(400),
@@ -241,7 +241,7 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
     clientId: str(60),
     title: z.string().trim().min(2).max(200),
     competence: z.string().max(7).default(""),
-    dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    dueDate: isoDate,
     status: z.enum(TASK_STATUSES).default("aberta"),
     responsibleId: str(60),
     checklist: z
@@ -376,6 +376,44 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
     return c.json({ id: documentId }, 201);
   });
 
+  app.put("/api/documents/:id", async (c) => {
+    const me = auth(c);
+    own("documents", param(c), me.firmId);
+    const input = await body(
+      c,
+      z.object({
+        clientId: z.string().min(1),
+        competence: z.string().max(7).default(""),
+        category: z.enum(DOC_CATEGORIES).default("outros"),
+        name: z.string().trim().min(1).max(240),
+        data: z.string().max(2_900_000).default(""),
+      }),
+    );
+    if (input.competence) parseCompetence(input.competence);
+    own("clients", input.clientId, me.firmId);
+    if (input.data) validateAttachment(input.data, input.name);
+    if (input.data)
+      db.run(
+        `UPDATE documents SET client_id=?, competence=?, category=?, name=?, data=? WHERE id=?`,
+        input.clientId,
+        input.competence,
+        input.category,
+        input.name,
+        input.data,
+        param(c),
+      );
+    else
+      db.run(
+        `UPDATE documents SET client_id=?, competence=?, category=?, name=? WHERE id=?`,
+        input.clientId,
+        input.competence,
+        input.category,
+        input.name,
+        param(c),
+      );
+    return c.json({ ok: true });
+  });
+
   app.get("/api/documents/:id/download", (c) => {
     const me = auth(c);
     const row = db.get<{ name: string; data: string }>(
@@ -423,13 +461,18 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
         kind: z.enum(CERTIDAO_KINDS),
         number: str(80),
         issuedAt: dateStr,
-        expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        expiresAt: isoDate,
         data: z.string().max(2_900_000).default(""),
         dataName: str(240),
       }),
     );
     own("clients", input.clientId, me.firmId);
     validateAttachment(input.data, input.dataName);
+    if (input.issuedAt && input.expiresAt < input.issuedAt)
+      throw new HttpError(
+        400,
+        "A validade da certidão precisa ser depois da emissão.",
+      );
     const certidaoId = id("ctd");
     db.run(
       `INSERT INTO certidoes (id, firm_id, client_id, kind, number, issued_at, expires_at,
@@ -446,6 +489,55 @@ export function registerObrigacoes(app: Hono, ctx: Context) {
       nowIso(),
     );
     return c.json({ id: certidaoId }, 201);
+  });
+
+  app.put("/api/certidoes/:id", async (c) => {
+    const me = auth(c);
+    own("certidoes", param(c), me.firmId);
+    const input = await body(
+      c,
+      z.object({
+        clientId: z.string().min(1),
+        kind: z.enum(CERTIDAO_KINDS),
+        number: str(80),
+        issuedAt: dateStr,
+        expiresAt: isoDate,
+        data: z.string().max(2_900_000).default(""),
+        dataName: str(240),
+      }),
+    );
+    own("clients", input.clientId, me.firmId);
+    if (input.issuedAt && input.expiresAt < input.issuedAt)
+      throw new HttpError(
+        400,
+        "A validade da certidão precisa ser depois da emissão.",
+      );
+    if (input.data) {
+      validateAttachment(input.data, input.dataName);
+      db.run(
+        `UPDATE certidoes SET client_id=?, kind=?, number=?, issued_at=?, expires_at=?,
+         data=?, data_name=? WHERE id=?`,
+        input.clientId,
+        input.kind,
+        input.number,
+        input.issuedAt,
+        input.expiresAt,
+        input.data,
+        input.dataName,
+        param(c),
+      );
+    } else
+      db.run(
+        `UPDATE certidoes SET client_id=?, kind=?, number=?, issued_at=?, expires_at=?
+         WHERE id=?`,
+        input.clientId,
+        input.kind,
+        input.number,
+        input.issuedAt,
+        input.expiresAt,
+        param(c),
+      );
+    return c.json({ ok: true });
   });
 
   app.get("/api/certidoes/:id/download", (c) => {

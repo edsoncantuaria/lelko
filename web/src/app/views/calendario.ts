@@ -1,7 +1,7 @@
 import { Component } from "@angular/core";
 import { deliverObligation, newObligation } from "../actions/obligations";
 import { completeTask } from "../actions/tasks";
-import { dateText, monthName, shiftMonth, todayIso } from "../core/format";
+import { dateText, monthName, todayIso } from "../core/format";
 import { isOpenObligation } from "../core/selectors";
 import { TPipe } from "../core/t.pipe";
 import type { Row, Task } from "../core/types";
@@ -324,10 +324,12 @@ interface Cell {
   ],
 })
 export class CalendarView extends ViewBase {
-  month = todayIso().slice(0, 7);
   todayIso = todayIso();
   selected = todayIso();
   isOpen = isOpenObligation;
+  get month() {
+    return this.s.competence;
+  }
 
   get weekdays() {
     return [0, 1, 2, 3, 4, 5, 6].map((i) =>
@@ -383,10 +385,12 @@ export class CalendarView extends ViewBase {
     return `${dateText(this.s.lang, c.iso)}: ${this.text("cal.items", { n: c.obligations.length + c.tasks.length })}`;
   }
   shift(delta: number) {
-    this.month = shiftMonth(this.month, delta);
+    this.s.shiftCompetence(delta);
+    if (this.selected.slice(0, 7) !== this.s.competence)
+      this.selected = `${this.s.competence}-01`;
   }
   today() {
-    this.month = todayIso().slice(0, 7);
+    this.s.competence = todayIso().slice(0, 7);
     this.selected = todayIso();
   }
   create() {

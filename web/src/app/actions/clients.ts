@@ -1,25 +1,42 @@
 import type { Store } from "../core/store";
 import { api } from "../core/api";
-import { maskDocument } from "../core/format";
+import { documentErrorKey, maskDocument, onlyDigits } from "../core/format";
 import { clientOptions, userOptions } from "../core/selectors";
 import type { Row } from "../core/types";
 import { commit, regimeOptions, str, opts } from "./shared";
 import { generateObligations } from "./obligations";
 
-export function openClient(s: Store, client?: Row) {
+const legacyDocument =
+  (original: unknown) =>
+  (value: string): string => {
+    const before = onlyDigits(original);
+    if (before && onlyDigits(value) === before) return "";
+    return documentErrorKey(value);
+  };
+
+export function openClient(
+  s: Store,
+  client?: Row,
+  onCreated?: (id: string) => void,
+) {
   const edit = !!client;
   s.openModal({
     title: s.t(edit ? "cl.edit" : "cl.new"),
     submit: s.t("common.save"),
     fields: [
-      { key: "logo", label: s.t("cl.logo"), type: "photo" },
-      { key: "name", label: s.t("cl.name"), type: "text", required: true },
+      {
+        key: "name",
+        label: s.t("cl.name"),
+        type: "text",
+        required: true,
+      },
       {
         key: "document",
         label: s.t("cl.document"),
         type: "document",
         half: true,
         hint: s.t("cl.documentHint"),
+        validate: edit ? legacyDocument(client?.["document"]) : undefined,
       },
       {
         key: "regime",
@@ -29,29 +46,48 @@ export function openClient(s: Store, client?: Row) {
         half: true,
         hint: s.t("cl.regimeHint"),
       },
-      { key: "segment", label: s.t("cl.segment"), type: "text", half: true },
+      { key: "email", label: s.t("cl.email"), type: "email", half: true },
+      { key: "phone", label: s.t("cl.phone"), type: "phone", half: true },
       {
         key: "responsibleId",
         label: s.t("common.responsible"),
         type: "select",
-        options: userOptions(s),
+        optionsFn: () => userOptions(s),
         half: true,
       },
-      { key: "email", label: s.t("cl.email"), type: "email", half: true },
-      { key: "phone", label: s.t("cl.phone"), type: "text", half: true },
+      {
+        key: "logo",
+        label: s.t("cl.logo"),
+        type: "photo",
+        more: true,
+      },
+      {
+        key: "segment",
+        label: s.t("cl.segment"),
+        type: "text",
+        half: true,
+        more: true,
+      },
       {
         key: "contactName",
         label: s.t("cl.contact"),
         type: "text",
         half: true,
+        more: true,
       },
       {
         key: "contactPhoto",
         label: s.t("cl.contactPhoto"),
         type: "photo",
         half: true,
+        more: true,
       },
-      { key: "notes", label: s.t("common.notes"), type: "textarea" },
+      {
+        key: "notes",
+        label: s.t("common.notes"),
+        type: "textarea",
+        more: true,
+      },
     ],
     values: {
       logo: str(client?.["logo"]),
@@ -74,12 +110,13 @@ export function openClient(s: Store, client?: Row) {
           "cl.saved",
         );
       else {
-        await api("/api/clients", "POST", v);
+        const out = await api<{ id: string }>("/api/clients", "POST", v);
         await s.reload();
         s.notify(s.t("cl.created", { name: v["name"] }), {
           label: s.t("ob.generateFor", { month: s.competenceText }),
           run: () => void generateObligations(s),
         });
+        onCreated?.(out.id);
       }
     },
   });
@@ -93,7 +130,10 @@ export function toggleClient(s: Store, client: Row) {
       () => api(`/api/clients/${client["id"]}/active`, "POST", { active }),
       active ? "cl.reactivated" : "cl.deactivated",
     );
-  if (active) return void s.guard(run);
+  if (active)
+    return void s.runOnce(`client.toggle:${client["id"]}`, async () => {
+      await run();
+    });
   s.ask({
     title: s.t("cl.deactivateTitle", { name: str(client["name"]) }),
     body: s.t("cl.deactivateBody"),
@@ -103,9 +143,15 @@ export function toggleClient(s: Store, client: Row) {
   });
 }
 
-export function openCertificate(s: Store, clientId = "") {
+export function openCertificate(
+  s: Store,
+  clientId = "",
+  cert?: Row,
+  onCreated?: (id: string) => void,
+) {
+  const edit = !!cert;
   s.openModal({
-    title: s.t("cert.new"),
+    title: s.t(edit ? "cert.edit" : "cert.new"),
     intro: s.t("cert.noPassword"),
     submit: s.t("common.save"),
     fields: [
@@ -113,8 +159,12 @@ export function openCertificate(s: Store, clientId = "") {
         key: "clientId",
         label: s.t("common.client"),
         type: "select",
-        options: clientOptions(s),
+        optionsFn: () => clientOptions(s),
         required: true,
+        create: {
+          label: s.t("cl.new"),
+          run: (pick) => openClient(s, undefined, pick),
+        },
       },
       {
         key: "kind",
@@ -123,9 +173,13 @@ export function openCertificate(s: Store, clientId = "") {
         options: opts(s, "certKind", ["A1", "A3", "e-CNPJ", "e-CPF", "outro"]),
         half: true,
       },
-      { key: "issuer", label: s.t("cert.issuer"), type: "text", half: true },
-      { key: "serial", label: s.t("cert.serial"), type: "text", half: true },
-      { key: "holder", label: s.t("cert.holder"), type: "text", half: true },
+      {
+        key: "expiresAt",
+        label: s.t("common.validUntil"),
+        type: "date",
+        required: true,
+        half: true,
+      },
       {
         key: "issuedAt",
         label: s.t("cert.issuedAt"),
@@ -133,27 +187,68 @@ export function openCertificate(s: Store, clientId = "") {
         half: true,
       },
       {
-        key: "expiresAt",
-        label: s.t("common.validUntil"),
-        type: "date",
+        key: "issuer",
+        label: s.t("cert.issuer"),
+        type: "text",
         half: true,
-        required: true,
+        more: true,
       },
-      { key: "notes", label: s.t("common.notes"), type: "textarea" },
+      {
+        key: "serial",
+        label: s.t("cert.serial"),
+        type: "text",
+        half: true,
+        more: true,
+      },
+      {
+        key: "holder",
+        label: s.t("cert.holder"),
+        type: "text",
+        half: true,
+        more: true,
+      },
+      {
+        key: "notes",
+        label: s.t("common.notes"),
+        type: "textarea",
+        more: true,
+      },
     ],
     values: {
-      clientId,
-      kind: "A1",
-      issuer: "",
-      serial: "",
-      holder: "",
-      issuedAt: "",
-      expiresAt: "",
-      notes: "",
+      clientId: str(cert?.["clientId"] ?? clientId),
+      kind: str(cert?.["kind"] || "A1"),
+      issuer: str(cert?.["issuer"]),
+      serial: str(cert?.["serial"]),
+      holder: str(cert?.["holder"]),
+      issuedAt: str(cert?.["issuedAt"]),
+      expiresAt: str(cert?.["expiresAt"]),
+      notes: str(cert?.["notes"]),
     },
-    run: (v) =>
-      commit(s, () => api("/api/certificates", "POST", v), "cert.saved"),
+    validate: (v): Record<string, string> => {
+      const errors: Record<string, string> = {};
+      if (v["issuedAt"] && v["expiresAt"] && v["expiresAt"] < v["issuedAt"])
+        errors["expiresAt"] = "form.dateOrder";
+      return errors;
+    },
+    run: async (v) => {
+      if (edit) {
+        await commit(
+          s,
+          () => api(`/api/certificates/${cert["id"]}`, "PUT", v),
+          "common.saved",
+        );
+      } else {
+        const out = await api<{ id: string }>("/api/certificates", "POST", v);
+        await s.reload();
+        s.notify(s.t("cert.saved"));
+        onCreated?.(out.id);
+      }
+    },
   });
+}
+
+export function editCertificate(s: Store, row: Row) {
+  openCertificate(s, str(row["clientId"]), row);
 }
 
 export function deleteCertificate(s: Store, row: Row) {

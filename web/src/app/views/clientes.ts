@@ -2,7 +2,7 @@ import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { openCertificate, openClient, toggleClient } from "../actions/clients";
 import { openContract } from "../actions/fees";
-import { maskDocument } from "../core/format";
+import { maskDocument, onlyDigits } from "../core/format";
 import { matches } from "../core/selectors";
 import { TPipe } from "../core/t.pipe";
 import type { Option, Row } from "../core/types";
@@ -156,9 +156,13 @@ export class ClientesView extends ViewBase {
     return this.s.clients
       .filter((c) => !!c["active"] === !this.inactive)
       .filter((c) => !this.regime || c["regime"] === this.regime)
-      .filter((c) =>
-        matches(this.q, c["name"], c["document"], c["segment"], c["email"]),
-      );
+      .filter((c) => {
+        const digits = onlyDigits(this.q);
+        return (
+          matches(this.q, c["name"], c["document"], c["segment"], c["email"]) ||
+          (digits.length > 0 && onlyDigits(c["document"]).includes(digits))
+        );
+      });
   }
   doc = (c: Row) => maskDocument(String(c["document"] ?? "")) || "—";
   create() {

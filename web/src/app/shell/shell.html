@@ -141,7 +141,22 @@
   </header>
 
   <main class="main" id="main">
-    @switch (s.view) { @case ("mesa") { <app-mesa /> } @case ("calendario") {
+    @if (s.dataError) {
+    <div class="data-error" role="alert">
+      <app-icon name="alert" [size]="16" />
+      <span>{{ s.dataError }}</span>
+      <button
+        type="button"
+        class="btn btn-ghost sm"
+        [disabled]="s.loading"
+        (click)="s.retry()"
+      >
+        {{ "common.retry" | t }}
+      </button>
+    </div>
+    } @if (s.loading) {
+    <div class="load-line" aria-hidden="true"></div>
+    } @switch (s.view) { @case ("mesa") { <app-mesa /> } @case ("calendario") {
     <app-calendar /> } @case ("tarefas") { <app-tarefas /> } @case
     ("documentos") { <app-documentos /> } @case ("clientes") {
     <app-clientes /> } @case ("certidoes") { <app-certidoes /> } @case
@@ -163,10 +178,11 @@
     </button>
     }
     <button
+      #moreBtn
       type="button"
       [class.on]="s.moreOpen"
       [attr.aria-expanded]="s.moreOpen"
-      (click)="s.moreOpen = !s.moreOpen"
+      (click)="s.moreOpen ? closeMore() : (s.moreOpen = true)"
     >
       <app-icon name="more" [size]="20" />
       <span>{{ "nav.more" | t }}</span>
@@ -174,8 +190,14 @@
   </nav>
 
   @if (s.moreOpen) {
-  <div class="sheet-back" (click)="s.moreOpen = false"></div>
-  <div class="sheet" role="dialog" [attr.aria-label]="'nav.more' | t">
+  <div class="sheet-back" (click)="closeMore()"></div>
+  <div
+    #sheet
+    class="sheet"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'nav.more' | t"
+  >
     @for (v of overflow; track v) {
     <button
       type="button"

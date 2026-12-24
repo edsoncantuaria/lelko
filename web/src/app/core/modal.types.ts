@@ -5,7 +5,9 @@ export type FieldType =
   | "email"
   | "password"
   | "document"
+  | "phone"
   | "money"
+  | "percent"
   | "number"
   | "date"
   | "month"
@@ -15,16 +17,34 @@ export type FieldType =
   | "file"
   | "checklist";
 
+export interface FieldCreate {
+  label: string;
+  run: (picked: (id: string) => void) => void;
+}
+
 export interface Field {
   key: string;
   label: string;
   type: FieldType;
   options?: Option[];
+  /** Opções recalculadas a cada render (refletem cadastros criados no meio do fluxo). */
+  optionsFn?: () => Option[];
   required?: boolean;
   hint?: string;
   half?: boolean;
-  /** valor mínimo em centavos para campos money */
+  /** Campos secundários ficam recolhidos em "Mais detalhes". */
+  more?: boolean;
+  /** Valor mínimo em centavos para campos money. */
   minMoney?: number;
+  /** Valor máximo em centavos para campos money. */
+  maxMoney?: number;
+  /** Limites para campos numéricos. */
+  min?: number;
+  max?: number;
+  /** Validação específica; retorna chave de erro ou vazio. */
+  validate?: (value: string) => string;
+  /** CTA de cadastro quando a lista de opções está vazia. */
+  create?: FieldCreate;
 }
 
 export interface ModalSpec {
@@ -34,7 +54,9 @@ export interface ModalSpec {
   values: Record<string, string>;
   submit: string;
   danger?: boolean;
-  run: (values: Record<string, string>) => Promise<void>;
+  /** Validação cruzada (datas, regras de negócio). */
+  validate?: (values: Record<string, string>) => Record<string, string>;
+  run: (values: Record<string, string>) => Promise<unknown>;
 }
 
 export interface ConfirmSpec {
@@ -45,9 +67,11 @@ export interface ConfirmSpec {
   run: () => Promise<void>;
 }
 
+export type ToastLevel = "info" | "ok" | "error";
+
 export interface Toast {
   id: number;
   text: string;
-  error: boolean;
+  level: ToastLevel;
   action?: { label: string; run: () => void };
 }

@@ -43,6 +43,19 @@ const DATASETS: Record<string, Dataset> = {
           FROM tasks t LEFT JOIN clients cl ON cl.id = t.client_id
           WHERE t.firm_id = ? ORDER BY t.due_date`,
   },
+  contratos: {
+    headers: [
+      "Cliente",
+      "Valor mensal (centavos)",
+      "Dia de vencimento",
+      "Início",
+      "Reajuste (%)",
+      "Ativo",
+    ],
+    sql: `SELECT cl.name, fc.monthly_cents, fc.due_day, fc.started_at, fc.readjust_percent, fc.active
+          FROM fee_contracts fc JOIN clients cl ON cl.id = fc.client_id
+          WHERE fc.firm_id = ? ORDER BY cl.name`,
+  },
   honorarios: {
     headers: [
       "Cliente",
@@ -67,6 +80,19 @@ const DATASETS: Record<string, Dataset> = {
     sql: `SELECT p.number, cl.name, p.paid_on, p.amount_cents, p.balance_cents
           FROM fee_payments p JOIN clients cl ON cl.id = p.client_id
           WHERE p.firm_id = ? ORDER BY p.created_at`,
+  },
+  documentos: {
+    headers: [
+      "Cliente",
+      "Competência",
+      "Categoria",
+      "Documento",
+      "Enviado em",
+      "Tamanho (bytes)",
+    ],
+    sql: `SELECT cl.name, d.competence, d.category, d.name, d.created_at, length(d.data)
+          FROM documents d JOIN clients cl ON cl.id = d.client_id
+          WHERE d.firm_id = ? ORDER BY d.created_at DESC, cl.name`,
   },
   certidoes: {
     headers: ["Cliente", "Tipo", "Número", "Emitida em", "Validade"],

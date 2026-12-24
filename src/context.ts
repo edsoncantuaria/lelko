@@ -8,7 +8,7 @@ import {
   type SendMail,
 } from "./mail.js";
 import { paymentEnvFrom, type PaymentEnv } from "./payments.js";
-import { HttpError } from "./util.js";
+import { HttpError, isValidIsoDate } from "./util.js";
 
 export interface AppDeps {
   db: Db;
@@ -31,12 +31,12 @@ export interface SessionUser {
 }
 export const str = (max = 300) => z.string().trim().max(max).default("");
 export const money = z.number().int().min(0).max(100_000_000);
-export const dateStr = z
+export const isoDate = z
   .string()
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "data AAAA-MM-DD")
-  .or(z.literal(""))
-  .default("");
+  .refine(isValidIsoDate, "data válida");
+export const dateStr = isoDate.or(z.literal("")).default("");
 
 export function createContext(deps: AppDeps) {
   const db = deps.db;

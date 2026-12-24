@@ -3,9 +3,11 @@ import { FormsModule } from "@angular/forms";
 import {
   deleteDocument,
   downloadAttachment,
+  editDocument,
   openDocument,
 } from "../actions/files";
-import { matches } from "../core/selectors";
+import { openClient as openClientModal } from "../actions/clients";
+import { clientOptions, matches } from "../core/selectors";
 import { TPipe } from "../core/t.pipe";
 import type { Option } from "../core/types";
 import { Avatar } from "../ui/avatar";
@@ -52,6 +54,34 @@ const CATEGORIES = [
           [value]="category"
           (valueChange)="category = $event"
         />
+        <app-combobox
+          [label]="'common.client' | t"
+          [options]="clients"
+          [value]="clientId"
+          [createLabel]="'cl.new' | t"
+          (create)="createClient()"
+          (valueChange)="clientId = $event"
+        />
+        <div
+          class="seg"
+          role="group"
+          [attr.aria-label]="'common.competence' | t"
+        >
+          <button
+            type="button"
+            [attr.aria-pressed]="!allCompetences"
+            (click)="allCompetences = false"
+          >
+            {{ s.competenceText }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="allCompetences"
+            (click)="allCompetences = true"
+          >
+            {{ "fee.allCompetences" | t }}
+          </button>
+        </div>
       </div>
       @if (!s.documents.length) {
         <div class="empty">
@@ -142,6 +172,17 @@ const CATEGORIES = [
 export class DocumentosView extends ViewBase {
   q = "";
   category = "";
+  clientId = "";
+  allCompetences = false;
+  get clients(): Option[] {
+    return [
+      { value: "", label: this.text("common.allClients") },
+      ...clientOptions(this.s),
+    ];
+  }
+  createClient() {
+    openClientModal(this.s, undefined, (id) => (this.clientId = id));
+  }
   get categories(): Option[] {
     return [
       { value: "", label: this.text("doc.allCategories") },
@@ -151,6 +192,13 @@ export class DocumentosView extends ViewBase {
   get rows() {
     return this.s.documents
       .filter((d) => !this.category || d["category"] === this.category)
+      .filter((d) => !this.clientId || d["clientId"] === this.clientId)
+      .filter(
+        (d) =>
+          this.allCompetences ||
+          d["competence"] === this.s.competence ||
+          !d["competence"],
+      )
       .filter((d) => matches(this.q, d["name"], d["clientName"]));
   }
   size(bytes: unknown) {
@@ -167,6 +215,11 @@ export class DocumentosView extends ViewBase {
   }
   menu(d: Record<string, unknown>): MenuItem[] {
     return [
+      {
+        label: this.text("common.edit"),
+        icon: "edit",
+        run: () => editDocument(this.s, d as never),
+      },
       {
         label: this.text("common.delete"),
         icon: "trash",

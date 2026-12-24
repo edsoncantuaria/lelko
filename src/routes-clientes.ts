@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { dateStr, str, type Context } from "./context.js";
+import { dateStr, isoDate, str, type Context } from "./context.js";
 import {
   REGIMES,
   daysUntil,
@@ -66,12 +66,15 @@ export function registerClientes(app: Hono, ctx: Context) {
       todaySP(now()),
       me.firmId,
     );
+    const digits = q.replace(/\D/g, "");
     return c.json({
       clients: q
         ? rows.filter(
             (r) =>
               r.name.toLowerCase().includes(q) ||
-              r.document.toLowerCase().includes(q),
+              r.document.toLowerCase().includes(q) ||
+              (digits.length > 0 &&
+                r.document.replace(/\D/g, "").includes(digits)),
           )
         : rows,
     });
@@ -184,11 +187,16 @@ export function registerClientes(app: Hono, ctx: Context) {
         serial: str(80),
         holder: str(160),
         issuedAt: dateStr,
-        expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        expiresAt: isoDate,
         notes: str(400),
       }),
     );
     own("clients", input.clientId, me.firmId);
+    if (input.issuedAt && input.expiresAt < input.issuedAt)
+      throw new HttpError(
+        400,
+        "A validade do certificado precisa ser depois da emissão.",
+      );
     const certId = id("cer");
     db.run(
       `INSERT INTO certificates (id, firm_id, client_id, kind, issuer, serial, holder,
@@ -206,6 +214,44 @@ export function registerClientes(app: Hono, ctx: Context) {
       nowIso(),
     );
     return c.json({ id: certId }, 201);
+  });
+
+  app.put("/api/certificates/:id", async (c) => {
+    const me = auth(c);
+    own("certificates", param(c), me.firmId);
+    const input = await body(
+      c,
+      z.object({
+        clientId: z.string().min(1),
+        kind: z.enum(["A1", "A3", "e-CNPJ", "e-CPF", "outro"]).default("A1"),
+        issuer: str(120),
+        serial: str(80),
+        holder: str(160),
+        issuedAt: dateStr,
+        expiresAt: isoDate,
+        notes: str(400),
+      }),
+    );
+    own("clients", input.clientId, me.firmId);
+    if (input.issuedAt && input.expiresAt < input.issuedAt)
+      throw new HttpError(
+        400,
+        "A validade do certificado precisa ser depois da emissão.",
+      );
+    db.run(
+      `UPDATE certificates SET client_id=?, kind=?, issuer=?, serial=?, holder=?,
+       issued_at=?, expires_at=?, notes=? WHERE id=?`,
+      input.clientId,
+      input.kind,
+      input.issuer,
+      input.serial,
+      input.holder,
+      input.issuedAt,
+      input.expiresAt,
+      input.notes,
+      param(c),
+    );
+    return c.json({ ok: true });
   });
 
   app.delete("/api/certificates/:id", (c) => {

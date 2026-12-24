@@ -1,4 +1,5 @@
 import { Component } from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import {
   cancelCharge,
   downloadReceipt,
@@ -10,20 +11,26 @@ import {
   reopenCharge,
 } from "../actions/fees";
 import { exportCsv } from "../actions/account";
+import { openClient as openClientModal } from "../actions/clients";
+import { tabKeydown } from "../core/a11y";
+import { clientOptions, matches } from "../core/selectors";
 import { TPipe } from "../core/t.pipe";
-import type { Row } from "../core/types";
+import type { Option, Row } from "../core/types";
 import { Avatar } from "../ui/avatar";
+import { Combobox } from "../ui/combobox";
 import { Icon } from "../ui/icon";
 import { Menu, type MenuItem } from "../ui/menu";
 import { Shuffle } from "../ui/shuffle";
 import { Status } from "../ui/status";
 import { ViewBase } from "./view-base";
 
+type Tab = "charges" | "contracts" | "receipts";
+
 /** Honorários: contratos mensais, cobranças por competência, recebimento parcial e recibo. */
 @Component({
   selector: "app-honorarios",
   standalone: true,
-  imports: [Avatar, Icon, Menu, Shuffle, Status, TPipe],
+  imports: [FormsModule, Avatar, Combobox, Icon, Menu, Shuffle, Status, TPipe],
   template: `
     <section class="page">
       <header class="page-head">
@@ -33,11 +40,6 @@ import { ViewBase } from "./view-base";
         </div>
         <div class="head-actions">
           <app-menu [label]="'common.moreActions' | t" [items]="headMenu" />
-          <button type="button" class="btn btn-primary" (click)="generate()">
-            <app-icon name="wallet" [size]="16" />{{
-              "fee.generateFor" | t: { month: s.competenceText }
-            }}
-          </button>
         </div>
       </header>
 
@@ -64,97 +66,185 @@ import { ViewBase } from "./view-base";
         </div>
       </div>
 
-      <div class="toolbar">
-        <h2 class="block-title grow">{{ "fee.charges" | t }}</h2>
-        <div class="seg" role="group" [attr.aria-label]="'common.filter' | t">
+      <div class="tabs" role="tablist" [attr.aria-label]="'nav.honorarios' | t">
+        @for (k of tabs; track k) {
           <button
             type="button"
-            [attr.aria-pressed]="!all"
-            (click)="all = false"
+            role="tab"
+            [attr.id]="'tab-' + k"
+            [attr.aria-selected]="tab === k"
+            [attr.aria-controls]="'panel-' + k"
+            [attr.tabindex]="tab === k ? 0 : -1"
+            (click)="tab = k"
+            (keydown)="onTabKey($event)"
           >
-            {{ s.competenceText }}
+            {{
+              "fee.tab" +
+                (k === "charges"
+                  ? "Charges"
+                  : k === "contracts"
+                    ? "Contracts"
+                    : "Receipts") | t
+            }}
+            <span class="count">{{ count(k) }}</span>
           </button>
-          <button type="button" [attr.aria-pressed]="all" (click)="all = true">
-            {{ "fee.allCompetences" | t }}
-          </button>
-        </div>
+        }
       </div>
-      @if (!s.contracts.length) {
-        <div class="empty">
-          <h2>{{ "fee.noContracts" | t }}</h2>
-          <p>{{ "fee.noContractsBody" | t }}</p>
-          <button type="button" class="btn btn-primary" (click)="newContract()">
-            {{ "fee.newContract" | t }}
-          </button>
-        </div>
-      } @else {
-        <div class="table-wrap">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>{{ "common.client" | t }}</th>
-                <th class="hide-sm">{{ "common.competence" | t }}</th>
-                <th class="num">{{ "ob.due" | t }}</th>
-                <th class="num">{{ "fee.amount" | t }}</th>
-                <th class="num hide-sm">{{ "fee.paid" | t }}</th>
-                <th>{{ "common.status" | t }}</th>
-                <th>
-                  <span class="sr-only">{{ "common.actions" | t }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (f of charges; track f["id"]) {
-                <tr [class.struck]="f['status'] === 'cancelada'">
-                  <td>
-                    <div class="cell-main">
-                      <app-avatar
-                        [src]="f['clientLogo']"
-                        [name]="f['clientName']"
-                        [size]="26"
-                      />
-                      <button
-                        type="button"
-                        class="link-btn"
-                        (click)="openClient(f)"
-                      >
-                        {{ f["clientName"] }}
-                      </button>
-                    </div>
-                  </td>
-                  <td class="hide-sm num">{{ f["competence"] }}</td>
-                  <td class="num">{{ date(f["dueDate"]) }}</td>
-                  <td class="num">{{ money(f["amountCents"]) }}</td>
-                  <td class="num hide-sm">{{ money(f["paidCents"]) }}</td>
-                  <td><app-status [state]="f['status']" /></td>
-                  <td class="actions">
-                    @if (canReceive(f)) {
-                      <button
-                        type="button"
-                        class="btn btn-ghost sm"
-                        (click)="pay(f)"
-                      >
-                        {{ "fee.receive" | t }}
-                      </button>
-                    }
-                    <app-menu
-                      [label]="'common.moreActions' | t"
-                      [items]="chargeMenu(f)"
-                    />
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="7" class="muted">
-                    {{ "fee.noCharges" | t: { month: s.competenceText } }}
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
 
-        <h2 class="block-title">{{ "fee.contracts" | t }}</h2>
+      <div
+        id="panel-charges"
+        role="tabpanel"
+        aria-labelledby="tab-charges"
+        [hidden]="tab !== 'charges'"
+      >
+        <div class="tab-panel-head">
+          <div class="toolbar grow">
+            <input
+              class="input grow"
+              type="search"
+              [attr.aria-label]="'common.search' | t"
+              [placeholder]="'fee.searchPh' | t"
+              [(ngModel)]="q"
+            />
+            <app-combobox
+              [label]="'common.client' | t"
+              [options]="clients"
+              [value]="clientId"
+              [createLabel]="'cl.new' | t"
+              (create)="createClient()"
+              (valueChange)="clientId = $event"
+            />
+            <div
+              class="seg"
+              role="group"
+              [attr.aria-label]="'common.competence' | t"
+            >
+              <button
+                type="button"
+                [attr.aria-pressed]="!all"
+                (click)="all = false"
+              >
+                {{ s.competenceText }}
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="all"
+                (click)="all = true"
+              >
+                {{ "fee.allCompetences" | t }}
+              </button>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-ghost" (click)="newContract()">
+              <app-icon name="plus" [size]="15" />{{ "fee.newContract" | t }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="generating"
+              (click)="generate()"
+            >
+              <app-icon name="wallet" [size]="16" />{{
+                "fee.generateFor" | t: { month: s.competenceText }
+              }}
+            </button>
+          </div>
+        </div>
+        @if (!s.contracts.length) {
+          <div class="empty">
+            <h2>{{ "fee.noContracts" | t }}</h2>
+            <p>{{ "fee.noContractsBody" | t }}</p>
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>{{ "common.client" | t }}</th>
+                  <th class="hide-sm">{{ "common.competence" | t }}</th>
+                  <th class="num">{{ "ob.due" | t }}</th>
+                  <th class="num">{{ "fee.amount" | t }}</th>
+                  <th class="num hide-sm">{{ "fee.paid" | t }}</th>
+                  <th>{{ "common.status" | t }}</th>
+                  <th>
+                    <span class="sr-only">{{ "common.actions" | t }}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of charges; track f["id"]) {
+                  <tr [class.struck]="f['status'] === 'cancelada'">
+                    <td>
+                      <div class="cell-main">
+                        <app-avatar
+                          [src]="f['clientLogo']"
+                          [name]="f['clientName']"
+                          [size]="26"
+                        />
+                        <button
+                          type="button"
+                          class="link-btn"
+                          (click)="openClient(f)"
+                        >
+                          {{ f["clientName"] }}
+                        </button>
+                      </div>
+                    </td>
+                    <td class="hide-sm num">{{ f["competence"] }}</td>
+                    <td class="num">{{ date(f["dueDate"]) }}</td>
+                    <td class="num">{{ money(f["amountCents"]) }}</td>
+                    <td class="num hide-sm">
+                      {{ money(f["paidCents"]) }}
+                    </td>
+                    <td><app-status [state]="f['status']" /></td>
+                    <td class="actions">
+                      @if (canReceive(f)) {
+                        <button
+                          type="button"
+                          class="btn btn-ghost sm"
+                          (click)="pay(f)"
+                        >
+                          {{ "fee.receive" | t }}
+                        </button>
+                      }
+                      <app-menu
+                        [label]="'common.moreActions' | t"
+                        [items]="chargeMenu(f)"
+                      />
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" class="muted">
+                      {{ "fee.noCharges" | t: { month: s.competenceText } }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <div
+        id="panel-contracts"
+        role="tabpanel"
+        aria-labelledby="tab-contracts"
+        [hidden]="tab !== 'contracts'"
+      >
+        <div class="tab-panel-head">
+          <h2>{{ "fee.contracts" | t }}</h2>
+          <div class="actions-row">
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="newContract()"
+            >
+              <app-icon name="plus" [size]="15" />{{ "fee.newContract" | t }}
+            </button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table class="table">
             <thead>
@@ -162,7 +252,9 @@ import { ViewBase } from "./view-base";
                 <th>{{ "common.client" | t }}</th>
                 <th class="num">{{ "fee.monthly" | t }}</th>
                 <th class="num hide-sm">{{ "fee.dueDay" | t }}</th>
-                <th class="num hide-sm">{{ "fee.readjustPercent" | t }}</th>
+                <th class="num hide-sm">
+                  {{ "fee.readjustPercent" | t }}
+                </th>
                 <th>
                   <span class="sr-only">{{ "common.actions" | t }}</span>
                 </th>
@@ -196,12 +288,38 @@ import { ViewBase } from "./view-base";
                     />
                   </td>
                 </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="muted">
+                    {{ "fee.noContracts" | t }}
+                  </td>
+                </tr>
               }
             </tbody>
           </table>
         </div>
+      </div>
 
-        <h2 class="block-title">{{ "fee.receipts" | t }}</h2>
+      <div
+        id="panel-receipts"
+        role="tabpanel"
+        aria-labelledby="tab-receipts"
+        [hidden]="tab !== 'receipts'"
+      >
+        <div class="tab-panel-head">
+          <h2>{{ "fee.receipts" | t }}</h2>
+          <div class="actions-row">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              (click)="exportReceipts()"
+            >
+              <app-icon name="download" [size]="15" />{{
+                "export.csvReceipts" | t
+              }}
+            </button>
+          </div>
+        </div>
         @if (!receipts.length) {
           <p class="muted">{{ "fee.noReceipts" | t }}</p>
         } @else {
@@ -228,7 +346,9 @@ import { ViewBase } from "./view-base";
                     <td>{{ clientName(p) }}</td>
                     <td class="num">{{ date(p["paidOn"]) }}</td>
                     <td class="num">{{ money(p["amountCents"]) }}</td>
-                    <td class="num hide-sm">{{ money(p["balanceCents"]) }}</td>
+                    <td class="num hide-sm">
+                      {{ money(p["balanceCents"]) }}
+                    </td>
                     <td class="actions">
                       <button
                         type="button"
@@ -255,7 +375,7 @@ import { ViewBase } from "./view-base";
             </table>
           </div>
         }
-      }
+      </div>
     </section>
   `,
   styles: [
@@ -292,12 +412,9 @@ import { ViewBase } from "./view-base";
       .stats .bad {
         color: var(--late);
       }
-      .block-title {
-        font: 500 20px/1.2 var(--font-display);
-        margin: 22px 0 10px;
-      }
-      .toolbar .block-title {
-        margin: 0;
+      .tab-panel-head .toolbar {
+        flex: 1;
+        margin-bottom: 0;
       }
       tr.struck td {
         color: var(--muted);
@@ -325,10 +442,36 @@ import { ViewBase } from "./view-base";
   ],
 })
 export class HonorariosView extends ViewBase {
+  tab: Tab = "charges";
+  tabs: Tab[] = ["charges", "contracts", "receipts"];
   all = false;
+  q = "";
+  clientId = "";
+  onTabKey(e: KeyboardEvent) {
+    tabKeydown(e, this.tabs, this.tab, (k) => (this.tab = k as Tab));
+  }
+  count(k: Tab) {
+    if (k === "contracts") return this.s.contracts.length;
+    if (k === "receipts") return this.s.payments.length;
+    return this.s.feeCharges.length;
+  }
+  get generating() {
+    return this.s.isBusy("fees.generate");
+  }
+  get clients(): Option[] {
+    return [
+      { value: "", label: this.text("common.allClients") },
+      ...clientOptions(this.s),
+    ];
+  }
+  createClient() {
+    openClientModal(this.s, undefined, (id) => (this.clientId = id));
+  }
   get charges(): Row[] {
     return this.s.feeCharges
       .filter((f) => this.all || f["competence"] === this.s.competence)
+      .filter((f) => !this.clientId || f["clientId"] === this.clientId)
+      .filter((f) => matches(this.q, f["clientName"], f["competence"]))
       .sort(
         (a, b) =>
           String(b["competence"]).localeCompare(String(a["competence"])) ||
@@ -374,17 +517,23 @@ export class HonorariosView extends ViewBase {
       {
         label: this.text("export.csvFees"),
         icon: "download",
-        run: () => void exportCsv(this.s, "honorarios"),
+        run: () => this.exportFees(),
       },
       {
         label: this.text("export.csvReceipts"),
         icon: "receipt",
-        run: () => void exportCsv(this.s, "recibos"),
+        run: () => this.exportReceipts(),
       },
     ];
   }
   generate() {
     void generateFees(this.s);
+  }
+  exportFees() {
+    void exportCsv(this.s, "honorarios");
+  }
+  exportReceipts() {
+    void exportCsv(this.s, "recibos");
   }
   newContract() {
     openContract(this.s);

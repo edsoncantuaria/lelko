@@ -35,6 +35,7 @@ interface Cell {
       [attr.aria-label]="label || null"
       [attr.id]="inputId || null"
       (click)="toggle()"
+      (keydown)="onKey($event)"
     >
       <app-icon name="calendar" [size]="15" />
       <span [class.placeholder]="!value">{{ shown }}</span>
@@ -45,7 +46,7 @@ interface Cell {
         class="popover"
         role="dialog"
         [attr.aria-label]="label || null"
-        (keydown.escape)="close()"
+        (keydown.escape)="onEscape($event)"
       >
         <div class="head">
           <button
@@ -207,9 +208,29 @@ export class DatePicker {
     this.valueChange.emit(value);
     this.close();
   }
+  onKey(e: KeyboardEvent) {
+    if (e.key === "Escape" && this.open) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.close();
+    }
+  }
+  onEscape(e: Event) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.close();
+  }
+  private ownLabel(target: EventTarget | null): boolean {
+    const label = target instanceof Element ? target.closest("label") : null;
+    return !!label && !!this.inputId && label.htmlFor === this.inputId;
+  }
   @HostListener("document:click", ["$event"])
   outside(e: MouseEvent) {
-    if (this.open && !this.host.nativeElement.contains(e.target as Node))
+    if (
+      this.open &&
+      !this.host.nativeElement.contains(e.target as Node) &&
+      !this.ownLabel(e.target)
+    )
       this.open = false;
   }
   @HostListener("window:resize")

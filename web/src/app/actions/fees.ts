@@ -1,12 +1,18 @@
 import type { Store } from "../core/store";
 import { api, downloadFile } from "../core/api";
-import { dateText, money, moneyInput } from "../core/format";
-import { clientOptions } from "../core/selectors";
+import {
+  dateText,
+  money,
+  moneyInput,
+  parseDecimal,
+  percentInput,
+} from "../core/format";
 import type { Row } from "../core/types";
+import { clientField } from "./client-field";
 import { commit, parseMoney, str } from "./shared";
 
 export function generateFees(s: Store) {
-  return s.guard(async () => {
+  return s.runOnce("fees.generate", async () => {
     const out = await api<{ created: number }>("/api/fees/generate", "POST", {
       competence: s.competence,
     });
@@ -24,13 +30,7 @@ export function openContract(s: Store, contract?: Row, clientId = "") {
     title: s.t(contract ? "fee.editContract" : "fee.newContract"),
     submit: s.t("common.save"),
     fields: [
-      {
-        key: "clientId",
-        label: s.t("common.client"),
-        type: "select",
-        options: clientOptions(s),
-        required: true,
-      },
+      clientField(s),
       {
         key: "amount",
         label: s.t("fee.monthly"),
@@ -45,18 +45,24 @@ export function openContract(s: Store, contract?: Row, clientId = "") {
         type: "number",
         half: true,
         hint: s.t("fee.dueDayHint"),
+        min: 1,
+        max: 28,
       },
       {
         key: "startedAt",
         label: s.t("fee.startedAt"),
         type: "date",
         half: true,
+        more: true,
       },
       {
         key: "readjustPercent",
         label: s.t("fee.readjustPercent"),
-        type: "number",
+        type: "percent",
         half: true,
+        min: -50,
+        max: 200,
+        more: true,
       },
     ],
     values: {
@@ -64,7 +70,7 @@ export function openContract(s: Store, contract?: Row, clientId = "") {
       amount: contract ? moneyInput(contract["monthlyCents"]) : "",
       dueDay: str(contract?.["dueDay"] ?? 10),
       startedAt: str(contract?.["startedAt"]),
-      readjustPercent: str(contract?.["readjustPercent"] ?? 0),
+      readjustPercent: percentInput(contract?.["readjustPercent"] ?? 0),
     },
     run: (v) =>
       commit(
@@ -75,7 +81,9 @@ export function openContract(s: Store, contract?: Row, clientId = "") {
             monthlyCents: parseMoney(v["amount"]),
             dueDay: Number(v["dueDay"] || 10),
             startedAt: v["startedAt"],
-            readjustPercent: Number(v["readjustPercent"] || 0),
+            readjustPercent: Number.isFinite(parseDecimal(v["readjustPercent"]))
+              ? parseDecimal(v["readjustPercent"])
+              : 0,
             readjustAt: "",
           }),
         "fee.contractSaved",
@@ -92,17 +100,19 @@ export function openReadjust(s: Store, contract: Row) {
       {
         key: "percent",
         label: s.t("fee.readjustPercent"),
-        type: "number",
+        type: "percent",
         required: true,
+        min: -50,
+        max: 200,
       },
     ],
-    values: { percent: str(contract["readjustPercent"] || "") },
+    values: { percent: percentInput(contract["readjustPercent"] ?? 0) },
     run: (v) =>
       commit(
         s,
         () =>
           api(`/api/fees/contracts/${contract["id"]}/readjust`, "POST", {
-            percent: Number(v["percent"]),
+            percent: parseDecimal(v["percent"]),
           }),
         "fee.readjusted",
       ),
@@ -131,6 +141,7 @@ export function openPay(s: Store, charge: Row) {
         type: "money",
         required: true,
         minMoney: 1,
+        maxMoney: Number(charge["balanceCents"] ?? 0),
         hint: s.t("fee.partialHint"),
       },
     ],
@@ -182,10 +193,10 @@ export function cancelCharge(s: Store, charge: Row) {
 }
 
 export const reopenCharge = (s: Store, charge: Row) =>
-  s.guard(() =>
-    commit(
+  s.runOnce(`fee.reopen:${charge["id"]}`, async () => {
+    await commit(
       s,
       () => api(`/api/fees/charges/${charge["id"]}/reopen`, "POST", {}),
       "fee.reopened",
-    ),
-  );
+    );
+  });

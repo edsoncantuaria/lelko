@@ -85,6 +85,7 @@ h2 {
   align-items: center;
 }
 .back {
+  transition: color 140ms var(--ease-natural);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -129,6 +130,9 @@ label {
   padding-right: 42px;
 }
 .eye {
+  transition:
+    color 140ms var(--ease-natural),
+    background 140ms var(--ease-natural);
   position: absolute;
   right: 2px;
   top: 2px;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Não lançada
+
+- Auditoria de UX e produto: animações em GPU com curva natural e reduced-motion, modais empilhados com foco/Esc por camada, abas acessíveis em Honorários/Relatório/Conta e gaveta do cliente, rolagem única por área.
+- Máscaras e validação BR (telefone, CPF/CNPJ com dígito verificador, reais, percentual e datas), CTA de cadastro em seleção vazia, toast único com níveis, falha de rede sem deslogar.
+- Edição de certidão, certificado e documento; filtros por cliente/competência; exportação de documentos e contratos; impressão do relatório; contato por telefone/WhatsApp/e-mail na ficha.
+- Recuperação de senha com token em hash, limite de tentativas por IP e recibo com logo do escritório; testes unitários e e2e de cadastros e rolagem.
+
 ## 2.0.0
 
 - Renomeado para Lelko, com identidade nova (vinho e cobre, Newsreader + Instrument Sans, selo Stamp), landing animada com prova por regime, login próprio e sidebar de competência.

@@ -1,4 +1,9 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  randomBytes,
+  scryptSync,
+  timingSafeEqual,
+} from "node:crypto";
 
 export class HttpError extends Error {
   constructor(
@@ -33,6 +38,23 @@ export function verifyPassword(password: string, stored: string): boolean {
   );
 }
 export const token = () => randomBytes(32).toString("base64url");
+export const hashToken = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+export function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return (
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m - 1 &&
+    date.getUTCDate() === d
+  );
+}
+export function isValidMonth(value: string): boolean {
+  if (!/^\d{4}-\d{2}$/.test(value)) return false;
+  const month = Number(value.slice(5, 7));
+  return month >= 1 && month <= 12;
+}
 export function validatePhoto(photo: string): string {
   if (!photo) return "";
   const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(

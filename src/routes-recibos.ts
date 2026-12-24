@@ -19,11 +19,12 @@ export function registerRecibos(app: Hono, ctx: Context) {
       clientDocument: string;
       firmName: string;
       firmDocument: string;
+      firmLogo: string;
     }>(
       `SELECT p.number, p.paid_on AS paidOn, p.amount_cents AS amountCents,
        p.balance_cents AS balanceCents, f.competence, f.amount_cents AS chargeCents,
        cl.name AS clientName, cl.document AS clientDocument,
-       fi.name AS firmName, fi.document AS firmDocument
+       fi.name AS firmName, fi.document AS firmDocument, fi.logo AS firmLogo
        FROM fee_payments p JOIN fee_charges f ON f.id = p.charge_id
        JOIN clients cl ON cl.id = p.client_id JOIN firms fi ON fi.id = p.firm_id
        WHERE p.id = ? AND p.firm_id = ?`,

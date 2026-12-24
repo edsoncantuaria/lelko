@@ -19,6 +19,16 @@
 .date-btn:hover {
   border-color: var(--wine-400);
 }
+.date-btn,
+.nav,
+.days button,
+.months button,
+.link {
+  transition:
+    border-color 140ms var(--ease-natural),
+    background 140ms var(--ease-natural),
+    color 140ms var(--ease-natural);
+}
 .date-btn:focus-visible {
   border-color: var(--copper);
 }
@@ -29,6 +39,10 @@
   position: fixed;
   z-index: 90;
   width: 272px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  animation: dateIn 150ms var(--ease-natural);
   padding: 10px;
   background: #fff;
   border: 1px solid var(--line);
@@ -116,4 +130,11 @@
   color: var(--copper-ink);
   font: 600 13px var(--font-ui);
   padding: 6px 4px;
+}
+
+@keyframes dateIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }

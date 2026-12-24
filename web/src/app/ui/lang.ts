@@ -37,8 +37,8 @@ import { Store } from "../core/store";
         background: transparent;
         opacity: 0.6;
         transition:
-          opacity 140ms,
-          border-color 140ms;
+          opacity 140ms var(--ease-natural),
+          border-color 140ms var(--ease-natural);
       }
       button:hover {
         opacity: 1;

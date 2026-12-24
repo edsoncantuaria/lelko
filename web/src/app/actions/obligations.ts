@@ -1,12 +1,13 @@
 import type { Store } from "../core/store";
 import { api } from "../core/api";
 import { dateText, moneyInput, todayIso } from "../core/format";
-import { clientOptions, userOptions } from "../core/selectors";
+import { userOptions } from "../core/selectors";
 import type { Row } from "../core/types";
+import { clientField } from "./client-field";
 import { commit, opts, parseMoney, str } from "./shared";
 
 export async function generateObligations(s: Store, competence = s.competence) {
-  await s.guard(async () => {
+  return s.runOnce("obligations.generate", async () => {
     const out = await api<{ created: number }>(
       "/api/obligations/generate",
       "POST",
@@ -37,18 +38,18 @@ async function put(s: Store, o: Row, patch: Record<string, unknown>) {
 const label = (o: Row) => `${str(o["name"])} · ${str(o["clientName"])}`;
 
 export const startObligation = (s: Store, o: Row) =>
-  s.guard(() =>
-    commit(s, () => put(s, o, { status: "em_andamento" }), "ob.started"),
-  );
+  s.runOnce(`ob.start:${o["id"]}`, async () => {
+    await commit(s, () => put(s, o, { status: "em_andamento" }), "ob.started");
+  });
 
 export function reopenObligation(s: Store, o: Row) {
-  return s.guard(() =>
-    commit(
+  return s.runOnce(`ob.reopen:${o["id"]}`, async () => {
+    await commit(
       s,
       () => put(s, o, { status: "pendente", deliveredAt: "", protocol: "" }),
       "ob.reopened",
-    ),
-  );
+    );
+  });
 }
 
 export function deliverObligation(s: Store, o: Row) {
@@ -84,7 +85,7 @@ export function deliverObligation(s: Store, o: Row) {
           put(s, o, {
             status: "entregue",
             protocol: v["protocol"],
-            deliveredAt: v["deliveredAt"],
+            deliveredAt: v["deliveredAt"] || todayIso(),
             amountCents: parseMoney(v["amount"] ?? ""),
           }),
         "ob.delivered",
@@ -169,22 +170,41 @@ export function editObligation(s: Store, o: Row) {
         half: true,
         required: true,
       },
-      { key: "protocol", label: s.t("ob.protocol"), type: "text", half: true },
+      {
+        key: "protocol",
+        label: s.t("ob.protocol"),
+        type: "text",
+        half: true,
+        more: true,
+      },
       {
         key: "deliveredAt",
         label: s.t("ob.deliveredAt"),
         type: "date",
         half: true,
+        more: true,
       },
       {
         key: "responsibleId",
         label: s.t("common.responsible"),
         type: "select",
-        options: userOptions(s),
+        optionsFn: () => userOptions(s),
         half: true,
+        more: true,
       },
-      { key: "amount", label: s.t("ob.amount"), type: "money", half: true },
-      { key: "notes", label: s.t("common.notes"), type: "textarea" },
+      {
+        key: "amount",
+        label: s.t("ob.amount"),
+        type: "money",
+        half: true,
+        more: true,
+      },
+      {
+        key: "notes",
+        label: s.t("common.notes"),
+        type: "textarea",
+        more: true,
+      },
     ],
     values: {
       status: str(o["status"]),
@@ -194,6 +214,12 @@ export function editObligation(s: Store, o: Row) {
       responsibleId: str(o["responsibleId"]),
       amount: o["amountCents"] ? moneyInput(o["amountCents"]) : "",
       notes: str(o["notes"]),
+    },
+    validate: (v): Record<string, string> => {
+      const errors: Record<string, string> = {};
+      if (v["status"] === "entregue" && !String(v["protocol"] || "").trim())
+        errors["protocol"] = "ob.protocolRequired";
+      return errors;
     },
     run: (v) =>
       commit(
@@ -213,19 +239,13 @@ export function editObligation(s: Store, o: Row) {
   });
 }
 
-export function newObligation(s: Store) {
+export function newObligation(s: Store, clientId = "") {
   s.openModal({
     title: s.t("ob.new"),
     intro: s.t("ob.newIntro"),
     submit: s.t("common.save"),
     fields: [
-      {
-        key: "clientId",
-        label: s.t("common.client"),
-        type: "select",
-        options: clientOptions(s),
-        required: true,
-      },
+      clientField(s),
       {
         key: "code",
         label: s.t("ob.code"),
@@ -245,6 +265,7 @@ export function newObligation(s: Store) {
         label: s.t("common.competence"),
         type: "month",
         half: true,
+        required: true,
       },
       {
         key: "dueDate",
@@ -257,14 +278,26 @@ export function newObligation(s: Store) {
         key: "responsibleId",
         label: s.t("common.responsible"),
         type: "select",
-        options: userOptions(s),
+        optionsFn: () => userOptions(s),
         half: true,
+        more: true,
       },
-      { key: "amount", label: s.t("ob.amount"), type: "money", half: true },
-      { key: "notes", label: s.t("common.notes"), type: "textarea" },
+      {
+        key: "amount",
+        label: s.t("ob.amount"),
+        type: "money",
+        half: true,
+        more: true,
+      },
+      {
+        key: "notes",
+        label: s.t("common.notes"),
+        type: "textarea",
+        more: true,
+      },
     ],
     values: {
-      clientId: "",
+      clientId,
       code: "",
       name: "",
       competence: s.competence,
@@ -287,7 +320,7 @@ export function newObligation(s: Store) {
 }
 
 export function sendReminders(s: Store) {
-  return s.guard(async () => {
+  return s.runOnce("reminders.send", async () => {
     const out = await api<{ sent: number; obligations: number }>(
       "/api/reminders/send",
       "POST",

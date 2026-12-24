@@ -1,8 +1,9 @@
 import type { Store } from "../core/store";
 import { api } from "../core/api";
 import { dateText } from "../core/format";
-import { clientOptions, userOptions } from "../core/selectors";
+import { userOptions } from "../core/selectors";
 import type { Task } from "../core/types";
+import { clientField } from "./client-field";
 import { commit, opts, str } from "./shared";
 
 /** PUT da tarefa preservando os campos que não mudam. */
@@ -20,19 +21,18 @@ async function put(task: Task, patch: Record<string, unknown>) {
   });
 }
 
-export function openTask(s: Store, task?: Task) {
+export function openTask(s: Store, task?: Task, clientId = "") {
+  const title = s.t(task ? "tk.edit" : "tk.new");
   s.openModal({
-    title: s.t(task ? "tk.edit" : "tk.new"),
+    title,
     submit: s.t("common.save"),
     fields: [
       { key: "title", label: s.t("tk.title"), type: "text", required: true },
-      {
-        key: "clientId",
-        label: s.t("common.client"),
-        type: "select",
-        options: [{ value: "", label: "—" }, ...clientOptions(s)],
+      clientField(s, {
+        placeholder: true,
+        required: false,
         half: true,
-      },
+      }),
       {
         key: "competence",
         label: s.t("common.competence"),
@@ -57,19 +57,32 @@ export function openTask(s: Store, task?: Task) {
           "cancelada",
         ]),
         half: true,
+        more: true,
       },
       {
         key: "responsibleId",
         label: s.t("common.responsible"),
         type: "select",
-        options: userOptions(s),
+        optionsFn: () => userOptions(s),
+        half: true,
+        more: true,
       },
-      { key: "checklist", label: s.t("tk.checklist"), type: "checklist" },
-      { key: "notes", label: s.t("common.notes"), type: "textarea" },
+      {
+        key: "checklist",
+        label: s.t("tk.checklist"),
+        type: "checklist",
+        more: true,
+      },
+      {
+        key: "notes",
+        label: s.t("common.notes"),
+        type: "textarea",
+        more: true,
+      },
     ],
     values: {
       title: str(task?.["title"]),
-      clientId: str(task?.["clientId"]),
+      clientId: str(task?.["clientId"] ?? clientId),
       competence: str(task?.["competence"] || s.competence),
       dueDate: str(task?.["dueDate"]),
       status: str(task?.["status"] || "aberta"),
@@ -95,13 +108,13 @@ export function openTask(s: Store, task?: Task) {
 }
 
 export const completeTask = (s: Store, task: Task) =>
-  s.guard(() =>
-    commit(s, () => put(task, { status: "concluida" }), "tk.completed"),
-  );
+  s.runOnce(`task.complete:${task["id"]}`, async () => {
+    await commit(s, () => put(task, { status: "concluida" }), "tk.completed");
+  });
 export const reopenTask = (s: Store, task: Task) =>
-  s.guard(() =>
-    commit(s, () => put(task, { status: "aberta" }), "tk.reopened"),
-  );
+  s.runOnce(`task.reopen:${task["id"]}`, async () => {
+    await commit(s, () => put(task, { status: "aberta" }), "tk.reopened");
+  });
 
 export function rescheduleTask(s: Store, task: Task) {
   s.openModal({
@@ -142,11 +155,14 @@ export function deleteTask(s: Store, task: Task) {
 /** Marca/desmarca um item do checklist e salva na hora; desfaz a marca se o servidor recusar. */
 export async function toggleItem(s: Store, task: Task, index: number) {
   const item = task.checklist[index];
-  item.done = !item.done;
-  try {
-    await put(task, {});
-  } catch (error) {
+  if (!item) return;
+  await s.exclusive(`task.item:${task["id"]}:${index}`, async () => {
     item.done = !item.done;
-    s.notify(s.errorText(error), undefined, true);
-  }
+    try {
+      await put(task, {});
+    } catch (error) {
+      item.done = !item.done;
+      s.fail(error);
+    }
+  });
 }

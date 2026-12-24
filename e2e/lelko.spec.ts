@@ -172,6 +172,7 @@ test("fluxo completo com dado criado na tela, relogar e isolamento", async ({
   await page.getByLabel("Valor recebido").fill("400,00");
   await page.getByRole("button", { name: "Registrar recebimento" }).click();
   await expect(page.getByText("Recebimento parcial registrado.")).toBeVisible();
+  await page.getByRole("tab", { name: /Recibos/ }).click();
   const receiptRow = page
     .locator("h2", { hasText: "Recibos" })
     .locator("xpath=following::tr[2]");
@@ -182,6 +183,7 @@ test("fluxo completo com dado criado na tela, relogar e isolamento", async ({
   ]);
   await expect(receipt.locator("body")).toContainText("Cliente Fluxo LTDA");
   await receipt.close();
+  await page.getByRole("tab", { name: /Cobranças/ }).click();
   await row(page, /Cliente Fluxo LTDA.*1\.000,00/)
     .getByRole("button", { name: "Mais ações" })
     .click();
@@ -193,6 +195,7 @@ test("fluxo completo com dado criado na tela, relogar e isolamento", async ({
   await expect(row(page, /Cliente Fluxo LTDA.*1\.000,00/)).toContainText(
     "Cancelada",
   );
+  await page.getByRole("tab", { name: /Recibos/ }).click();
   await expect(
     page.locator("tbody tr", { hasText: "400,00" }).last(),
   ).toBeVisible();

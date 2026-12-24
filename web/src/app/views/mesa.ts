@@ -45,7 +45,12 @@ type Filter = "all" | "open" | "late" | "done";
         </div>
         <div class="head-actions">
           <app-menu [label]="'common.moreActions' | t" [items]="headMenu" />
-          <button type="button" class="btn btn-primary" (click)="generate()">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="generating"
+            (click)="generate()"
+          >
             <app-icon name="stamp" [size]="16" />{{
               "ob.generateFor" | t: { month: s.competenceText }
             }}
@@ -125,7 +130,12 @@ type Filter = "all" | "open" | "late" | "done";
         <div class="empty">
           <h2>{{ "mesa.empty" | t: { month: s.competenceText } }}</h2>
           <p>{{ "mesa.emptyBody" | t }}</p>
-          <button type="button" class="btn btn-primary" (click)="generate()">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="generating"
+            (click)="generate()"
+          >
             {{ "ob.generateFor" | t: { month: s.competenceText } }}
           </button>
         </div>
@@ -353,6 +363,9 @@ export class MesaView extends ViewBase {
     ];
   }
   isOpen = isOpenObligation;
+  get generating() {
+    return this.s.isBusy("obligations.generate");
+  }
   generate() {
     void generateObligations(this.s);
   }

@@ -9,9 +9,11 @@ import {
   rescheduleTask,
   toggleItem,
 } from "../actions/tasks";
-import { matches } from "../core/selectors";
+import { openClient as openClientModal } from "../actions/clients";
+import { clientOptions, matches } from "../core/selectors";
 import { TPipe } from "../core/t.pipe";
-import type { Task } from "../core/types";
+import type { Option, Task } from "../core/types";
+import { Combobox } from "../ui/combobox";
 import { Icon } from "../ui/icon";
 import { Menu, type MenuItem } from "../ui/menu";
 import { Status } from "../ui/status";
@@ -22,7 +24,7 @@ type Filter = "open" | "done" | "canceled" | "all";
 @Component({
   selector: "app-tarefas",
   standalone: true,
-  imports: [FormsModule, Icon, Menu, Status, TPipe],
+  imports: [FormsModule, Combobox, Icon, Menu, Status, TPipe],
   template: `
     <section class="page">
       <header class="page-head">
@@ -42,6 +44,34 @@ type Filter = "open" | "done" | "canceled" | "all";
           [placeholder]="'tk.searchPh' | t"
           [(ngModel)]="q"
         />
+        <app-combobox
+          [label]="'common.client' | t"
+          [options]="clients"
+          [value]="clientId"
+          [createLabel]="'cl.new' | t"
+          (create)="createClient()"
+          (valueChange)="clientId = $event"
+        />
+        <div
+          class="seg"
+          role="group"
+          [attr.aria-label]="'common.competence' | t"
+        >
+          <button
+            type="button"
+            [attr.aria-pressed]="allCompetences === false"
+            (click)="allCompetences = false"
+          >
+            {{ s.competenceText }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="allCompetences"
+            (click)="allCompetences = true"
+          >
+            {{ "fee.allCompetences" | t }}
+          </button>
+        </div>
         <div class="seg" role="group" [attr.aria-label]="'common.filter' | t">
           @for (f of filters; track f) {
             <button
@@ -95,7 +125,11 @@ type Filter = "open" | "done" | "canceled" | "all";
                             : 'tk.complete'
                           ) | t
                         "
-                        [disabled]="t['status'] === 'cancelada'"
+                        [disabled]="
+                          t['status'] === 'cancelada' ||
+                          s.isBusy('task.complete:' + t['id']) ||
+                          s.isBusy('task.reopen:' + t['id'])
+                        "
                         (click)="toggle(t)"
                       >
                         <app-icon
@@ -245,6 +279,8 @@ type Filter = "open" | "done" | "canceled" | "all";
 export class TarefasView extends ViewBase {
   q = "";
   open = "";
+  clientId = "";
+  allCompetences = false;
   filter: Filter = "open";
   filters: Filter[] = ["open", "done", "canceled", "all"];
   get rows(): Task[] {
@@ -256,8 +292,21 @@ export class TarefasView extends ViewBase {
     };
     return this.s.tasks
       .filter(by[this.filter])
+      .filter(
+        (t) => this.allCompetences || t["competence"] === this.s.competence,
+      )
+      .filter((t) => !this.clientId || t["clientId"] === this.clientId)
       .filter((t) => matches(this.q, t["title"], t["clientName"]))
       .sort((a, b) => String(a["dueDate"]).localeCompare(String(b["dueDate"])));
+  }
+  get clients(): Option[] {
+    return [
+      { value: "", label: this.text("common.allClients") },
+      ...clientOptions(this.s),
+    ];
+  }
+  createClient() {
+    openClientModal(this.s, undefined, (id) => (this.clientId = id));
   }
   done = (t: Task) => t.checklist.filter((i) => i.done).length;
   create() {

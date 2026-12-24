@@ -31,6 +31,9 @@
 }
 .anchors button,
 .enter {
+  transition:
+    background 140ms var(--ease-natural),
+    opacity 140ms var(--ease-natural);
   border: 0;
   background: transparent;
   color: inherit;
@@ -370,5 +373,8 @@ h3 {
     opacity: 1;
     animation: none !important;
     transform: rotate(-5deg);
+  }
+  .live::before {
+    animation: none;
   }
 }

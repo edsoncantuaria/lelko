@@ -66,6 +66,9 @@ export interface MenuItem {
         border-radius: 6px;
         background: transparent;
         color: var(--muted);
+        transition:
+          background 140ms var(--ease-natural),
+          color 140ms var(--ease-natural);
       }
       .more:hover,
       .more[aria-expanded="true"] {
@@ -75,6 +78,10 @@ export interface MenuItem {
       .popover {
         position: fixed;
         z-index: 95;
+        max-height: calc(100dvh - 16px);
+        max-width: calc(100vw - 16px);
+        overflow-y: auto;
+        animation: menuIn 140ms var(--ease-natural);
         padding: 4px;
         background: #fff;
         border: 1px solid var(--line);
@@ -95,6 +102,7 @@ export interface MenuItem {
         font: inherit;
         white-space: nowrap;
         text-align: left;
+        transition: background 120ms var(--ease-natural);
       }
       .popover button:hover,
       .popover button:focus-visible {
@@ -102,6 +110,12 @@ export interface MenuItem {
       }
       .popover .danger {
         color: var(--late);
+      }
+      @keyframes menuIn {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
     `,
   ],

@@ -94,6 +94,7 @@ export class ValidityTable {
   @Input() fmt: (value: unknown) => string = String;
   @Output() client = new EventEmitter<Row>();
   @Output() download = new EventEmitter<Row>();
+  @Output() edit = new EventEmitter<Row>();
   @Output() remove = new EventEmitter<Row>();
   dateOf = (r: Row) => this.fmt(r["expiresAt"]);
   days(r: Row) {
@@ -104,6 +105,11 @@ export class ValidityTable {
   }
   menu(r: Row): MenuItem[] {
     return [
+      {
+        label: this.t("common.edit"),
+        icon: "edit",
+        run: () => this.edit.emit(r),
+      },
       {
         label: this.t("common.delete"),
         icon: "trash",

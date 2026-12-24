@@ -25,6 +25,7 @@ export class Auth {
 
   mode(mode: "login" | "register" | "forgot") {
     this.s.authMode = mode;
+    this.s.authNotice = "";
     this.error = "";
     this.info = "";
   }
@@ -53,6 +54,7 @@ export class Auth {
     }
     this.busy = true;
     this.error = "";
+    this.s.authNotice = "";
     const f = this.form;
     try {
       switch (this.s.authMode) {

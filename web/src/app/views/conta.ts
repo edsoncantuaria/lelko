@@ -1,7 +1,8 @@
-import { Component } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { createBillingCharge, openFirm, openUser } from "../actions/account";
-import { moneyInput } from "../core/format";
+import { tabKeydown } from "../core/a11y";
+import { moneyInput, parseMoney } from "../core/format";
 import { TPipe } from "../core/t.pipe";
 import type { Option, Row } from "../core/types";
 import { Avatar } from "../ui/avatar";
@@ -9,6 +10,8 @@ import { Combobox } from "../ui/combobox";
 import { Icon } from "../ui/icon";
 import { Menu, type MenuItem } from "../ui/menu";
 import { ViewBase } from "./view-base";
+
+type Tab = "firm" | "team" | "plan";
 
 /** Conta: escritório, equipe, plano e cobrança do plano. */
 @Component({
@@ -24,12 +27,36 @@ import { ViewBase } from "./view-base";
         </div>
       </header>
 
-      <section class="block">
-        <div class="block-head">
-          <h2>{{ "acc.firm" | t }}</h2>
-          <button type="button" class="btn btn-text" (click)="editFirm()">
-            {{ "common.edit" | t }} <app-icon name="arrow" [size]="14" />
+      <div class="tabs" role="tablist" [attr.aria-label]="'nav.conta' | t">
+        @for (k of tabs; track k) {
+          <button
+            type="button"
+            role="tab"
+            [attr.id]="'acc-tab-' + k"
+            [attr.aria-selected]="tab === k"
+            [attr.aria-controls]="'acc-panel-' + k"
+            [attr.tabindex]="tab === k ? 0 : -1"
+            (click)="tab = k"
+            (keydown)="onTabKey($event)"
+          >
+            {{ tabLabel(k) | t }}
           </button>
+        }
+      </div>
+
+      <div
+        id="acc-panel-firm"
+        role="tabpanel"
+        aria-labelledby="acc-tab-firm"
+        [hidden]="tab !== 'firm'"
+      >
+        <div class="tab-panel-head">
+          <h2>{{ "acc.firm" | t }}</h2>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" (click)="editFirm()">
+              <app-icon name="edit" [size]="15" />{{ "common.edit" | t }}
+            </button>
+          </div>
         </div>
         <div class="firm panel">
           <app-avatar
@@ -43,14 +70,21 @@ import { ViewBase } from "./view-base";
             }}</span>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section class="block">
-        <div class="block-head">
+      <div
+        id="acc-panel-team"
+        role="tabpanel"
+        aria-labelledby="acc-tab-team"
+        [hidden]="tab !== 'team'"
+      >
+        <div class="tab-panel-head">
           <h2>{{ "acc.team" | t }}</h2>
-          <button type="button" class="btn btn-text" (click)="addUser()">
-            {{ "acc.addUser" | t }} <app-icon name="arrow" [size]="14" />
-          </button>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" (click)="addUser()">
+              <app-icon name="plus" [size]="15" />{{ "acc.addUser" | t }}
+            </button>
+          </div>
         </div>
         <div class="table-wrap">
           <table class="table">
@@ -96,12 +130,17 @@ import { ViewBase } from "./view-base";
             </tbody>
           </table>
         </div>
-      </section>
+      </div>
 
-      @if (s.billing; as b) {
-        <section class="block">
-          <div class="block-head">
-            <h2>{{ "acc.plan" | t }}</h2>
+      <div
+        id="acc-panel-plan"
+        role="tabpanel"
+        aria-labelledby="acc-tab-plan"
+        [hidden]="tab !== 'plan'"
+      >
+        @if (s.billing; as b) {
+          <div class="tab-panel-head">
+            <h2>{{ "acc.planTab" | t }}</h2>
           </div>
           <p class="muted usage">
             {{ "acc.usage" | t: { c: b.usage.clients, u: b.usage.users } }}
@@ -154,6 +193,7 @@ import { ViewBase } from "./view-base";
                   inputmode="decimal"
                   [(ngModel)]="form.amount"
                   name="amount"
+                  (blur)="formatAmount()"
                 />
               </div>
               <div class="f">
@@ -169,7 +209,12 @@ import { ViewBase } from "./view-base";
               </div>
             </div>
             <div>
-              <button type="submit" class="btn btn-primary">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="charging"
+                [attr.aria-busy]="charging"
+              >
                 {{ "acc.createCharge" | t }}
               </button>
             </div>
@@ -212,8 +257,8 @@ import { ViewBase } from "./view-base";
               </table>
             </div>
           }
-        </section>
-      }
+        }
+      </div>
     </section>
   `,
   styles: [
@@ -230,7 +275,7 @@ import { ViewBase } from "./view-base";
         justify-content: space-between;
         margin-bottom: 8px;
       }
-      h2 {
+      .block-head h2 {
         margin: 0;
         font: 500 22px/1.2 var(--font-display);
       }
@@ -319,8 +364,32 @@ import { ViewBase } from "./view-base";
     `,
   ],
 })
-export class ContaView extends ViewBase {
+export class ContaView extends ViewBase implements OnInit {
+  tab: Tab = "plan";
+  tabs: Tab[] = ["firm", "team", "plan"];
   form = { plan: "", provider: "pix", amount: "", installments: "1" };
+  ngOnInit() {
+    this.ensureDefaults();
+  }
+  onTabKey(e: KeyboardEvent) {
+    tabKeydown(e, this.tabs, this.tab, (k) => (this.tab = k as Tab));
+  }
+  tabLabel(k: Tab) {
+    return k === "firm"
+      ? "acc.firm"
+      : k === "team"
+        ? "acc.team"
+        : "acc.planTab";
+  }
+  get charging() {
+    return this.s.isBusy("billing.charge");
+  }
+  private ensureDefaults() {
+    if (!this.form.plan) {
+      const key = this.s.billing?.plan || "essencial";
+      this.pickPlan(key);
+    }
+  }
   get planOptions(): Option[] {
     return (this.s.billing?.plans ?? []).map((p) => ({
       value: p.key,
@@ -341,8 +410,12 @@ export class ContaView extends ViewBase {
     const plan = this.s.billing?.plans.find((p) => p.key === key);
     if (plan) this.form.amount = moneyInput(plan.priceCents);
   }
+  formatAmount() {
+    if (this.form.amount)
+      this.form.amount = moneyInput(parseMoney(this.form.amount));
+  }
   charge() {
-    if (!this.form.plan) this.pickPlan(this.s.billing?.plan ?? "essencial");
+    this.ensureDefaults();
     void createBillingCharge(this.s, this.form);
   }
   editFirm() {

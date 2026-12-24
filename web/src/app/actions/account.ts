@@ -1,14 +1,22 @@
 import type { Store } from "../core/store";
 import { api, downloadFile } from "../core/api";
+import { documentErrorKey, onlyDigits } from "../core/format";
 import type { Row } from "../core/types";
 import { commit, parseMoney, roleOptions, str } from "./shared";
+
+const legacyDocument =
+  (original: unknown) =>
+  (value: string): string => {
+    const before = onlyDigits(original);
+    if (before && onlyDigits(value) === before) return "";
+    return documentErrorKey(value);
+  };
 
 export function openUser(s: Store, user?: Row) {
   s.openModal({
     title: s.t(user ? "acc.editUser" : "acc.addUser"),
     submit: s.t("common.save"),
     fields: [
-      { key: "photo", label: s.t("acc.photo"), type: "photo" },
       { key: "name", label: s.t("common.name"), type: "text", required: true },
       ...(user
         ? []
@@ -27,6 +35,8 @@ export function openUser(s: Store, user?: Row) {
               required: true,
               half: true,
               hint: s.t("auth.passwordHint"),
+              validate: (v: string) =>
+                v.length >= 8 ? "" : "auth.errPasswordShort",
             },
           ]),
       {
@@ -50,6 +60,12 @@ export function openUser(s: Store, user?: Row) {
             },
           ]
         : []),
+      {
+        key: "photo",
+        label: s.t("acc.photo"),
+        type: "photo",
+        more: true,
+      },
     ],
     values: {
       photo: str(user?.["photo"]),
@@ -70,7 +86,13 @@ export function openUser(s: Store, user?: Row) {
                 photo: v["photo"],
                 active: v["active"] === "1",
               })
-            : api("/api/team", "POST", v),
+            : api("/api/team", "POST", {
+                name: v["name"],
+                email: v["email"],
+                password: v["password"],
+                role: v["role"],
+                photo: v["photo"],
+              }),
         "acc.userSaved",
       ),
   });
@@ -81,14 +103,24 @@ export function openFirm(s: Store) {
     title: s.t("acc.editFirm"),
     submit: s.t("common.save"),
     fields: [
-      { key: "logo", label: s.t("acc.firmLogo"), type: "photo" },
       {
         key: "name",
         label: s.t("auth.firmName"),
         type: "text",
         required: true,
       },
-      { key: "document", label: s.t("cl.document"), type: "document" },
+      {
+        key: "document",
+        label: s.t("cl.document"),
+        type: "document",
+        validate: legacyDocument(s.firm["document"]),
+      },
+      {
+        key: "logo",
+        label: s.t("acc.firmLogo"),
+        type: "photo",
+        more: true,
+      },
     ],
     values: {
       logo: str(s.firm["logo"]),
@@ -111,12 +143,22 @@ export function createBillingCharge(
     installments: string;
   },
 ) {
-  return s.guard(async () => {
+  return s.runOnce("billing.charge", async () => {
+    const amountCents = parseMoney(form.amount);
+    if (!form.plan) throw new Error(s.t("form.required"));
+    if (amountCents < 100) throw new Error(s.t("form.minMoney"));
+    const installments = Number(form.installments);
+    if (
+      !Number.isInteger(installments) ||
+      installments < 1 ||
+      installments > 12
+    )
+      throw new Error(s.t("form.number"));
     await api("/api/billing/charge", "POST", {
       plan: form.plan,
       provider: form.provider,
-      amountCents: parseMoney(form.amount),
-      installments: Number(form.installments),
+      amountCents,
+      installments,
     });
     await s.reload();
     s.notify(s.t("acc.chargeCreated"));
@@ -127,17 +169,21 @@ export const EXPORTS = [
   "clientes",
   "obrigacoes",
   "tarefas",
+  "documentos",
+  "contratos",
   "honorarios",
   "recibos",
   "certidoes",
   "certificados",
 ] as const;
 export const exportCsv = (s: Store, kind: string) =>
-  s.guard(() => downloadFile(`/api/export/${kind}`, `lelko-${kind}.csv`));
+  s.runOnce(`export.${kind}`, async () => {
+    await downloadFile(`/api/export/${kind}`, `lelko-${kind}.csv`);
+  });
 export const exportBackup = (s: Store, files: boolean) =>
-  s.guard(() =>
-    downloadFile(
+  s.runOnce(`export.backup.${files}`, async () => {
+    await downloadFile(
       `/api/export/backup${files ? "?files=1" : ""}`,
       "lelko-backup.json",
-    ),
-  );
+    );
+  });

@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import { registerRecibos } from "./routes-recibos.js";
 import {
   HttpError,
   hashPassword,
+  hashToken,
   id,
   nowIso,
   token,
@@ -23,6 +25,69 @@ export function createApp(deps: AppDeps) {
   const ctx = createContext(deps);
   const { db, auth, body, paymentEnv, sendMail, now } = ctx;
   const app = new Hono();
+  const attempts = new Map<string, { n: number; until: number }>();
+  /** Limite simples por IP para rotas sensíveis (forgot/reset). */
+  const rateLimit = (key: string, max: number, windowMs = 900e3) => {
+    const current = now().getTime();
+    const bucket = attempts.get(key);
+    if (!bucket || bucket.until <= current) {
+      attempts.set(key, { n: 1, until: current + windowMs });
+      return;
+    }
+    if (bucket.n >= max)
+      throw new HttpError(
+        429,
+        "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+      );
+    bucket.n++;
+  };
+  const normalizeIp = (value: string) => {
+    const raw = value.trim().replace(/%.*$/, "");
+    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(raw);
+    return mapped ? mapped[1] : raw;
+  };
+  const isTrustedProxy = (ip: string) => {
+    const version = isIP(ip);
+    if (version === 4) {
+      const [a, b] = ip.split(".").map(Number);
+      return (
+        a === 10 ||
+        a === 127 ||
+        (a === 169 && b === 254) ||
+        (a === 172 && b >= 16 && b <= 31) ||
+        (a === 192 && b === 168)
+      );
+    }
+    if (version === 6)
+      return ip === "::1" || /^f[cd]/i.test(ip) || /^fe[89ab]/i.test(ip);
+    return false;
+  };
+  const clientIp = (c: {
+    env?: unknown;
+    req: { header: (name: string) => string | undefined };
+  }) => {
+    const rawRemote = (
+      c.env as
+        { incoming?: { socket?: { remoteAddress?: string } } } | undefined
+    )?.incoming?.socket?.remoteAddress;
+    const remote = rawRemote ? normalizeIp(rawRemote) : "";
+    const remoteIp = remote && isIP(remote) ? remote : "";
+    // Só confia em cabeçalhos de proxy quando a conexão vem de loopback/rede
+    // privada (proxy local) ou em requisições sem socket (testes em memória).
+    if (!remoteIp || isTrustedProxy(remoteIp)) {
+      const forwarded = (c.req.header("x-forwarded-for") ?? "")
+        .split(",")
+        .map((part) => normalizeIp(part))
+        .filter((part) => isIP(part));
+      // O proxy confiável acrescenta o IP real à direita; entradas à esquerda
+      // podem ter sido forjadas pelo cliente.
+      const last = forwarded.at(-1);
+      if (last) return last;
+      const realIp = normalizeIp(c.req.header("x-real-ip") ?? "");
+      if (isIP(realIp)) return realIp;
+    }
+    return remoteIp || "local";
+  };
 
   app.onError((err, c) => {
     if (err instanceof HttpError)
@@ -124,6 +189,7 @@ export function createApp(deps: AppDeps) {
   });
 
   app.post("/api/auth/forgot", async (c) => {
+    rateLimit(`forgot:${clientIp(c)}`, 5);
     const input = await body(c, z.object({ email: z.string().trim().email() }));
     const user = db.get<{ id: string }>(
       "SELECT id FROM users WHERE email = ?",
@@ -133,7 +199,7 @@ export function createApp(deps: AppDeps) {
     const reset = token();
     db.run(
       "INSERT INTO password_resets (token, user_id, expires_at) VALUES (?,?,?)",
-      reset,
+      hashToken(reset),
       user.id,
       new Date(now().getTime() + 3600e3).toISOString(),
     );
@@ -146,6 +212,7 @@ export function createApp(deps: AppDeps) {
   });
 
   app.post("/api/auth/reset", async (c) => {
+    rateLimit(`reset:${clientIp(c)}`, 5);
     const input = await body(
       c,
       z.object({
@@ -153,10 +220,23 @@ export function createApp(deps: AppDeps) {
         password: z.string().min(8).max(200),
       }),
     );
-    const row = db.get<{ userId: string; expiresAt: string; used: number }>(
-      "SELECT user_id AS userId, expires_at AS expiresAt, used FROM password_resets WHERE token = ?",
-      input.token,
-    );
+    const hashed = hashToken(input.token);
+    const resetQuery = `SELECT token, user_id AS userId, expires_at AS expiresAt, used
+       FROM password_resets WHERE token = ?`;
+    type ResetRow = {
+      token: string;
+      userId: string;
+      expiresAt: string;
+      used: number;
+    };
+    let row = db.get<ResetRow>(resetQuery, hashed);
+    if (!row) {
+      // Compatibilidade com tokens legados gravados em claro (base64url de
+      // 32 bytes). Nunca aceita um hash SHA-256 armazenado como se fosse o
+      // segredo: o valor em claro só entra se não tiver formato de hash.
+      const legacy = db.get<ResetRow>(resetQuery, input.token);
+      if (legacy && !/^[0-9a-f]{64}$/i.test(legacy.token)) row = legacy;
+    }
     if (!row || row.used || row.expiresAt < now().toISOString())
       throw new HttpError(400, "Esse link de recuperação venceu. Peça outro.");
     db.tx(() => {
@@ -165,10 +245,7 @@ export function createApp(deps: AppDeps) {
         hashPassword(input.password),
         row.userId,
       );
-      db.run(
-        "UPDATE password_resets SET used = 1 WHERE token = ?",
-        input.token,
-      );
+      db.run("UPDATE password_resets SET used = 1 WHERE token = ?", row.token);
       db.run("DELETE FROM sessions WHERE user_id = ?", row.userId);
     });
     return c.json({ ok: true });

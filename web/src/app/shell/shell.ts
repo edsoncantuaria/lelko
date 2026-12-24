@@ -1,4 +1,12 @@
-import { Component, inject } from "@angular/core";
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  ViewChild,
+  inject,
+} from "@angular/core";
+import { lockScroll, unlockScroll } from "../core/scroll-lock";
 import { Counters, counters } from "../core/selectors";
 import { Store } from "../core/store";
 import { TPipe } from "../core/t.pipe";
@@ -97,8 +105,74 @@ const SIDE_KEY = "lelko.side";
   templateUrl: "./shell.html",
   styleUrl: "./shell.css",
 })
-export class Shell {
+export class Shell implements OnDestroy {
   s = inject(Store);
+  @ViewChild("sheet") sheet?: ElementRef<HTMLElement>;
+  @ViewChild("moreBtn") moreBtn?: ElementRef<HTMLButtonElement>;
+  private moreLocked = false;
+  ngDoCheck() {
+    if (this.s.moreOpen && !this.moreLocked) {
+      this.moreLocked = true;
+      lockScroll();
+      setTimeout(() =>
+        this.sheet?.nativeElement.querySelector<HTMLElement>("button")?.focus(),
+      );
+    } else if (!this.s.moreOpen && this.moreLocked) {
+      this.moreLocked = false;
+      unlockScroll();
+    }
+  }
+  ngOnDestroy() {
+    if (this.moreLocked) unlockScroll();
+  }
+  closeMore() {
+    this.s.moreOpen = false;
+    this.moreBtn?.nativeElement.focus();
+  }
+  @HostListener("document:keydown.escape", ["$event"])
+  escape(e: KeyboardEvent) {
+    if (
+      this.s.moreOpen &&
+      !this.s.modal &&
+      !this.s.confirm &&
+      !this.s.clientDrawer
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.closeMore();
+    }
+  }
+  @HostListener("document:keydown", ["$event"])
+  sheetKeys(e: KeyboardEvent) {
+    if (
+      e.key !== "Tab" ||
+      !this.s.moreOpen ||
+      this.s.modal ||
+      this.s.confirm ||
+      this.s.clientDrawer
+    )
+      return;
+    const root = this.sheet?.nativeElement;
+    if (!root) return;
+    const nodes = [
+      ...root.querySelectorAll<HTMLElement>(
+        "button:not([disabled]), a[href], input:not([hidden])",
+      ),
+    ].filter((n) => n.getClientRects().length > 0);
+    if (!nodes.length) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (!root.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
   nav = NAV;
   bottom = BOTTOM;
   collapsed = localStorage.getItem(SIDE_KEY) === "rail";

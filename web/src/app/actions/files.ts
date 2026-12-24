@@ -1,7 +1,7 @@
 import type { Store } from "../core/store";
 import { api, saveBlob } from "../core/api";
-import { clientOptions } from "../core/selectors";
 import type { Row } from "../core/types";
+import { clientField } from "./client-field";
 import { commit, opts, str } from "./shared";
 
 /** Baixa o anexo (data URL) de documento ou certidão. */
@@ -19,18 +19,31 @@ export function downloadAttachment(
   });
 }
 
-export function openDocument(s: Store) {
+export function openDocument(s: Store, clientId = "", row?: Row) {
+  const edit = !!row;
   s.openModal({
-    title: s.t("doc.new"),
-    submit: s.t("doc.attach"),
+    title: s.t(edit ? "doc.edit" : "doc.new"),
+    submit: s.t(edit ? "common.save" : "doc.attach"),
     fields: [
+      clientField(s),
       {
-        key: "clientId",
-        label: s.t("common.client"),
-        type: "select",
-        options: clientOptions(s),
+        key: "name",
+        label: s.t("doc.name"),
+        type: "text",
         required: true,
+        more: false,
       },
+      ...(edit
+        ? []
+        : ([
+            {
+              key: "data",
+              label: s.t("doc.file"),
+              type: "file",
+              required: true,
+              hint: s.t("file.fileHint"),
+            },
+          ] as const)),
       {
         key: "category",
         label: s.t("doc.category"),
@@ -44,33 +57,39 @@ export function openDocument(s: Store) {
           "outros",
         ]),
         half: true,
+        more: true,
       },
       {
         key: "competence",
         label: s.t("common.competence"),
         type: "month",
         half: true,
+        more: true,
       },
-      {
-        key: "data",
-        label: s.t("doc.file"),
-        type: "file",
-        required: true,
-        hint: s.t("file.fileHint"),
-      },
-      { key: "name", label: s.t("doc.name"), type: "text", required: true },
     ],
     values: {
-      clientId: "",
-      category: "fiscal",
-      competence: s.competence,
+      clientId: str(row?.["clientId"] ?? clientId),
+      category: str(row?.["category"] || "fiscal"),
+      competence: str(row?.["competence"] ?? s.competence),
       data: "",
       dataName: "",
-      name: "",
+      name: str(row?.["name"]),
     },
-    run: (v) =>
-      commit(s, () => api("/api/documents", "POST", v), "doc.attached"),
+    run: async (v) => {
+      if (edit)
+        await commit(
+          s,
+          () => api(`/api/documents/${row["id"]}`, "PUT", v),
+          "common.saved",
+        );
+      else
+        await commit(s, () => api("/api/documents", "POST", v), "doc.attached");
+    },
   });
+}
+
+export function editDocument(s: Store, row: Row) {
+  openDocument(s, str(row["clientId"]), row);
 }
 
 export function deleteDocument(s: Store, row: Row) {
@@ -88,18 +107,13 @@ export function deleteDocument(s: Store, row: Row) {
   });
 }
 
-export function openCertidao(s: Store) {
+export function openCertidao(s: Store, clientId = "", row?: Row) {
+  const edit = !!row;
   s.openModal({
-    title: s.t("ctd.new"),
+    title: s.t(edit ? "ctd.edit" : "ctd.new"),
     submit: s.t("common.save"),
     fields: [
-      {
-        key: "clientId",
-        label: s.t("common.client"),
-        type: "select",
-        options: clientOptions(s),
-        required: true,
-      },
+      clientField(s),
       {
         key: "kind",
         label: s.t("ctd.kind"),
@@ -114,8 +128,12 @@ export function openCertidao(s: Store) {
         ]),
         half: true,
       },
-      { key: "number", label: s.t("ctd.number"), type: "text", half: true },
-      { key: "issuedAt", label: s.t("ctd.issuedAt"), type: "date", half: true },
+      {
+        key: "number",
+        label: s.t("ctd.number"),
+        type: "text",
+        half: true,
+      },
       {
         key: "expiresAt",
         label: s.t("common.validUntil"),
@@ -124,23 +142,49 @@ export function openCertidao(s: Store) {
         required: true,
       },
       {
+        key: "issuedAt",
+        label: s.t("ctd.issuedAt"),
+        type: "date",
+        half: true,
+        more: true,
+      },
+      {
         key: "data",
         label: s.t("ctd.file"),
         type: "file",
         hint: s.t("file.fileHint"),
+        more: true,
       },
     ],
     values: {
-      clientId: "",
-      kind: "federal",
-      number: "",
-      issuedAt: "",
-      expiresAt: "",
+      clientId: str(row?.["clientId"] ?? clientId),
+      kind: str(row?.["kind"] || "federal"),
+      number: str(row?.["number"]),
+      issuedAt: str(row?.["issuedAt"]),
+      expiresAt: str(row?.["expiresAt"]),
       data: "",
-      dataName: "",
+      dataName: str(row?.["dataName"]),
     },
-    run: (v) => commit(s, () => api("/api/certidoes", "POST", v), "ctd.saved"),
+    validate: (v): Record<string, string> => {
+      const errors: Record<string, string> = {};
+      if (v["issuedAt"] && v["expiresAt"] && v["expiresAt"] < v["issuedAt"])
+        errors["expiresAt"] = "form.dateOrder";
+      return errors;
+    },
+    run: async (v) => {
+      if (edit)
+        await commit(
+          s,
+          () => api(`/api/certidoes/${row["id"]}`, "PUT", v),
+          "common.saved",
+        );
+      else await commit(s, () => api("/api/certidoes", "POST", v), "ctd.saved");
+    },
   });
+}
+
+export function editCertidao(s: Store, row: Row) {
+  openCertidao(s, str(row["clientId"]), row);
 }
 
 export function deleteCertidao(s: Store, row: Row) {

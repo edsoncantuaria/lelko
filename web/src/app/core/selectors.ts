@@ -87,9 +87,11 @@ export const clientOptions = (s: Store): Option[] =>
     .map((c) => ({ value: String(c["id"]), label: String(c["name"]) }));
 export const userOptions = (s: Store): Option[] => [
   { value: "", label: "—" },
-  ...s.users
-    .filter((u) => u["active"])
-    .map((u) => ({ value: String(u["id"]), label: String(u["name"]) })),
+  ...s.users.map((u) => ({
+    value: String(u["id"]),
+    label:
+      String(u["name"]) + (u["active"] ? "" : s.t("common.inactiveSuffix")),
+  })),
 ];
 export const matches = (q: string, ...parts: unknown[]) =>
   !q ||
