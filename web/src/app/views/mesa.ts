@@ -233,7 +233,7 @@ type Filter = "all" | "open" | "late" | "done";
         margin-bottom: 14px;
       }
       .stats > div {
-        padding: 12px 16px;
+        padding: 16px 18px;
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -242,14 +242,16 @@ type Filter = "all" | "open" | "late" | "done";
         border-left: 1px solid var(--hair);
       }
       .stats span {
-        font-size: 12px;
+        font: 500 10.5px/1.5 var(--font-mono);
         color: var(--muted);
-        font-weight: 600;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
       }
       .stats strong {
-        font: 500 32px/1.1 var(--font-display);
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
       }
       .stats strong.bad {
         color: var(--late);
@@ -264,10 +266,10 @@ type Filter = "all" | "open" | "late" | "done";
         gap: 8px;
         margin: 0 0 14px;
         padding: 8px 12px;
-        background: #f7ead3;
-        border: 1px solid #e3c995;
-        border-radius: 6px;
-        color: #5b3d00;
+        background: var(--warn-soft);
+        border: 1px solid var(--warn-line);
+        border-radius: var(--radius-lg);
+        color: #6b4600;
       }
       .sm {
         min-height: 30px;
@@ -283,7 +285,7 @@ type Filter = "all" | "open" | "late" | "done";
         .stats {
           grid-template-columns: 1fr 1fr;
         }
-        .stats > div:nth-child(3) {
+        .stats > div + div:nth-child(3) {
           border-left: 0;
         }
         .stats > div:nth-child(n + 3) {

@@ -15,7 +15,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 16px 12px;
-  background: var(--ivory);
+  background: var(--card);
   border-right: 1px solid var(--hair);
   overflow-y: auto;
   scrollbar-gutter: stable;
@@ -25,20 +25,23 @@
   align-items: center;
   gap: 10px;
   padding: 0 4px;
-  color: var(--wine-900);
+  color: var(--ink);
   text-decoration: none;
-  font: 500 24px/1 var(--font-display);
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
   position: relative;
 }
 .competence {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: var(--wine-900);
-  border-radius: 8px;
-  color: var(--ivory);
+  gap: 2px;
+  padding: 3px;
+  background: var(--subtle);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
 }
 .competence app-date {
   flex: 1;
@@ -47,18 +50,20 @@
 .competence .step {
   display: grid;
   place-items: center;
-  width: 30px;
+  flex: none;
+  width: 28px;
   height: 34px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--ivory);
+  color: var(--muted);
+  transition:
+    background 140ms var(--ease-natural),
+    color 140ms var(--ease-natural);
 }
 .competence .step:hover {
-  background: rgb(255 255 255 / 12%);
-}
-.competence :focus-visible {
-  outline-color: var(--copper-light);
+  background: var(--card);
+  color: var(--ink);
 }
 .groups {
   display: flex;
@@ -70,9 +75,9 @@
   position: relative;
 }
 .group h2 {
-  margin: 0 8px 4px;
-  font: 600 11px/1.4 var(--font-ui);
-  letter-spacing: 0.08em;
+  margin: 0 8px 6px;
+  font: 500 10.5px/1.4 var(--font-mono);
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -81,10 +86,10 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font-weight: 500;
@@ -93,12 +98,18 @@
   transition: background 140ms var(--ease-natural);
 }
 .item:hover {
-  background: var(--panel);
+  background: var(--subtle);
+}
+.item app-icon {
+  color: var(--muted);
 }
 .item.on {
-  background: var(--panel);
-  color: var(--wine-900);
+  background: var(--accent-soft);
+  color: var(--accent-press);
   font-weight: 600;
+}
+.item.on app-icon {
+  color: var(--accent);
 }
 .item.on::before {
   content: "";
@@ -107,8 +118,8 @@
   top: 7px;
   bottom: 7px;
   width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--copper);
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
 }
 .item span {
   flex: 1;
@@ -127,13 +138,13 @@
   width: 100%;
   min-height: 32px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
   transition: background 140ms var(--ease-natural);
 }
 .side-toggle:hover {
-  background: var(--panel);
+  background: var(--subtle);
   color: var(--ink);
 }
 .foot {
@@ -150,15 +161,17 @@
   gap: 10px;
   padding: 6px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   text-align: left;
   min-width: 0;
   position: relative;
 }
-.firm:hover,
+.firm:hover {
+  background: var(--subtle);
+}
 .firm.on {
-  background: var(--panel);
+  background: var(--accent-soft);
 }
 .firm span {
   min-width: 0;
@@ -195,7 +208,7 @@
   font-size: 12.5px;
   font-weight: 500;
   padding: 4px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .out {
   transition:
@@ -218,10 +231,10 @@
   flex-wrap: wrap;
   margin: 16px 28px 0;
   padding: 10px 12px;
-  border: 1px solid #e6b9b4;
-  border-radius: 8px;
-  background: #fbeeec;
-  color: #7a1f1a;
+  border: 1px solid var(--late-line);
+  border-radius: var(--radius-lg);
+  background: var(--late-soft);
+  color: var(--late-hover);
 }
 .data-error span {
   flex: 1;
@@ -239,7 +252,7 @@
   right: 0;
   height: 2px;
   z-index: 70;
-  background: linear-gradient(90deg, var(--copper), var(--wine-700));
+  background: var(--accent);
   transform-origin: left;
   animation: loadLine 1s var(--ease-natural) infinite;
 }
@@ -338,23 +351,22 @@
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    background: var(--wine-900);
-    color: var(--ivory);
+    background: var(--card);
+    border-bottom: 1px solid var(--hair);
+    color: var(--ink);
   }
   .topbar .competence {
     flex: 1;
-    padding: 0;
-    background: transparent;
   }
   .search-btn {
     display: grid;
     place-items: center;
     width: 36px;
     height: 36px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--ivory);
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink);
   }
   .bottom {
     position: fixed;
@@ -364,7 +376,7 @@
     bottom: 0;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    background: var(--ivory);
+    background: var(--card);
     border-top: 1px solid var(--hair);
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -380,18 +392,19 @@
     color: var(--muted);
     font-size: 11.5px;
     font-weight: 500;
+    transition: color 140ms var(--ease-natural);
   }
   .bottom button.on {
-    color: var(--wine-900);
-    font-weight: 600;
-    box-shadow: inset 0 2px 0 var(--copper);
+    color: var(--accent-press);
+    font-weight: 700;
+    box-shadow: inset 0 2px 0 var(--accent);
   }
   .sheet-back {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 41;
-    background: rgb(42 21 28 / 45%);
+    background: var(--scrim);
   }
   .sheet {
     display: flex;
@@ -406,8 +419,8 @@
     overflow-y: auto;
     animation: up 220ms var(--ease-natural);
     padding: 12px 12px calc(68px + env(safe-area-inset-bottom));
-    background: var(--ivory);
-    border-radius: 14px 14px 0 0;
+    background: var(--card);
+    border-radius: 10px 10px 0 0;
     border-top: 1px solid var(--hair);
   }
   .sheet .item {

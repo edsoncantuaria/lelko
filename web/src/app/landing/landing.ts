@@ -29,7 +29,7 @@ const SECTIONS = [
   "report",
 ] as const;
 
-/** Landing: hero vinho, faixa de folhas de competência, prova por regime, jornada e planos. */
+/** Landing: hero, faixa de folhas de competência, prova por regime, jornada e planos. */
 @Component({
   selector: "app-landing",
   standalone: true,

@@ -63,7 +63,7 @@ export interface MenuItem {
         width: 32px;
         height: 32px;
         border: 0;
-        border-radius: 6px;
+        border-radius: var(--radius);
         background: transparent;
         color: var(--muted);
         transition:
@@ -72,7 +72,7 @@ export interface MenuItem {
       }
       .more:hover,
       .more[aria-expanded="true"] {
-        background: var(--panel);
+        background: var(--subtle);
         color: var(--ink);
       }
       .popover {
@@ -83,10 +83,10 @@ export interface MenuItem {
         overflow-y: auto;
         animation: menuIn 140ms var(--ease-natural);
         padding: 4px;
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        box-shadow: 0 6px 20px rgb(61 18 32 / 14%);
+        background: var(--card);
+        border: 1px solid var(--hair-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-pop);
       }
       .popover button {
         display: flex;
@@ -96,7 +96,7 @@ export interface MenuItem {
         min-height: 36px;
         padding: 0 12px;
         border: 0;
-        border-radius: 6px;
+        border-radius: var(--radius);
         background: transparent;
         color: var(--ink);
         font: inherit;
@@ -106,7 +106,7 @@ export interface MenuItem {
       }
       .popover button:hover,
       .popover button:focus-visible {
-        background: var(--panel);
+        background: var(--subtle);
       }
       .popover .danger {
         color: var(--late);

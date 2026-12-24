@@ -277,7 +277,10 @@ type Tab = "firm" | "team" | "plan";
       }
       .block-head h2 {
         margin: 0;
-        font: 500 22px/1.2 var(--font-display);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
       }
       .firm {
         display: flex;
@@ -303,13 +306,14 @@ type Tab = "firm" | "team" | "plan";
         flex-direction: column;
         gap: 4px;
         padding: 14px 16px;
-        background: #fff;
+        background: var(--card);
         border: 1px solid var(--hair);
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
       }
       .plan.current {
-        border-color: var(--copper);
-        box-shadow: inset 0 2px 0 var(--copper);
+        border-color: var(--accent);
+        box-shadow: inset 0 3px 0 var(--accent);
       }
       .plan h3 {
         margin: 0;
@@ -317,9 +321,13 @@ type Tab = "firm" | "team" | "plan";
         display: flex;
         gap: 8px;
         align-items: center;
+        min-height: 22px;
       }
       .plan strong {
-        font: 500 26px/1.1 var(--font-display);
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
       }
       .plan small {
         font: 400 13px var(--font-ui);

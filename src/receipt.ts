@@ -34,14 +34,19 @@ export function receiptHtml(r: ReceiptData): string {
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ${esc(r.number)}</title>
 <style>
-body{margin:0;background:#f1e8e0;color:#2a151c;font:15px/1.5 "Instrument Sans",system-ui,sans-serif}
-main{max-width:640px;margin:32px auto;background:#faf7f2;border:1px solid #e4d5cc;padding:40px}
-h1{font:600 28px/1.1 Newsreader,Georgia,serif;margin:0 0 4px}
-.logo{width:48px;height:48px;object-fit:contain;border-radius:8px;display:block;margin-bottom:8px}
-.muted{color:#6b4a52}.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #e4d5cc}
-.total{font:600 24px/1 Newsreader,Georgia,serif}
-button{margin-top:24px;background:#b87333;color:#fff;border:0;padding:10px 18px;font:600 14px inherit;cursor:pointer}
-@media print{body{background:#fff}main{border:0;margin:0}button{display:none}}
+body{margin:0;padding:0 16px;background:#f6f7f6;color:#111614;font:14.5px/1.5 "Plus Jakarta Sans Variable","Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:32px auto;background:#fff;border:1px solid rgb(17 22 20 / .1);border-top:3px solid #0e7a5f;border-radius:4px;box-shadow:0 1px 2px rgb(17 17 16 / .05),0 18px 40px -24px rgb(17 17 16 / .28);padding:40px}
+h1{font-size:26px;font-weight:700;line-height:1.2;letter-spacing:-.025em;margin:16px 0 4px}
+.logo{width:48px;height:48px;object-fit:contain;border-radius:4px;display:block;margin-bottom:12px}
+p{margin:0 0 4px}
+.muted{color:#56615c}.row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid rgb(17 22 20 / .1)}
+.row>:last-child{text-align:right}
+h1+.muted{margin-bottom:24px;font:500 12px/1.5 "JetBrains Mono Variable",ui-monospace,monospace;letter-spacing:.04em}
+.total{font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.025em;color:#0b6450}
+button{margin-top:24px;min-height:40px;background:#0e7a5f;color:#fff;border:0;border-radius:3px;padding:0 18px;font:600 14px/1 "Plus Jakarta Sans Variable","Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+button:hover{background:#0b6450}
+button:focus-visible{outline:2px solid #0e7a5f;outline-offset:2px}
+@media print{body{background:#fff;padding:0}main{border:0;box-shadow:none;margin:0 auto}button{display:none}}
 </style></head><body><main>
 ${logoHtml}
 <p class="muted">${esc(r.firmName)}${r.firmDocument ? " · " + esc(r.firmDocument) : ""}</p>

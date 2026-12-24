@@ -1,4 +1,4 @@
-<header class="site-bar on-wine">
+<header class="site-bar">
   <a class="brand" href="/" aria-label="Lelko"
     ><app-mark [size]="30" /><span>Lelko</span></a
   >
@@ -22,7 +22,7 @@
 </header>
 
 <main>
-  <section class="hero on-wine">
+  <section class="hero">
     <div class="hero-copy">
       <p class="eyebrow">{{ "land.eyebrow" | t }}</p>
       <h1>{{ "land.h1a" | t }} <em>{{ "land.h1b" | t }}</em></h1>
@@ -134,7 +134,7 @@
   </section>
   }
 
-  <section class="closing on-wine" appReveal>
+  <section class="closing on-dark" appReveal>
     <h2>{{ "land.closeTitle" | t }}</h2>
     <button type="button" class="btn btn-primary btn-lg" (click)="start()">
       {{ "land.cta" | t }}

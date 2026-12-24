@@ -100,9 +100,10 @@ import { Shuffle } from "../ui/shuffle";
   styles: [
     `
       .proof {
-        background: #fff;
+        background: var(--card);
         border: 1px solid var(--hair);
-        border-radius: 10px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-print);
         overflow: hidden;
       }
       .controls {
@@ -112,7 +113,7 @@ import { Shuffle } from "../ui/shuffle";
         justify-content: space-between;
         gap: 10px;
         padding: 12px 14px;
-        background: var(--panel);
+        background: var(--faint);
         border-bottom: 1px solid var(--hair);
       }
       .step {
@@ -134,9 +135,13 @@ import { Shuffle } from "../ui/shuffle";
         place-items: center;
         width: 32px;
         height: 32px;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: #fff;
+        border: 1px solid var(--hair-strong);
+        border-radius: var(--radius);
+        background: var(--card);
+        transition: border-color 140ms var(--ease-natural);
+      }
+      .step button:hover {
+        border-color: var(--hair-hover);
       }
       .demo {
         width: 100%;
@@ -145,8 +150,8 @@ import { Shuffle } from "../ui/shuffle";
       .demo th {
         text-align: left;
         padding: 9px 14px;
-        font-size: 11.5px;
-        letter-spacing: 0.05em;
+        font: 500 11px/1.4 var(--font-mono);
+        letter-spacing: 0.07em;
         text-transform: uppercase;
         color: var(--muted);
         border-bottom: 1px solid var(--hair);
@@ -176,10 +181,11 @@ import { Shuffle } from "../ui/shuffle";
       .stamp {
         display: inline-block;
         padding: 3px 10px;
-        border: 2px solid var(--copper-ink);
-        border-radius: 4px;
-        color: var(--copper-ink);
-        font: 700 11.5px/1.2 var(--font-ui);
+        border: 1.5px solid var(--accent);
+        border-radius: 2px;
+        background: var(--accent-soft);
+        color: var(--accent-press);
+        font: 700 11px/1.2 var(--font-mono);
         letter-spacing: 0.1em;
         text-transform: uppercase;
         transform: rotate(-4deg);
@@ -195,7 +201,10 @@ import { Shuffle } from "../ui/shuffle";
         border-top: 1px solid var(--hair);
       }
       .foot strong {
-        font: 500 24px/1 var(--font-display);
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.03em;
       }
       @keyframes settle {
         from {
@@ -208,6 +217,11 @@ import { Shuffle } from "../ui/shuffle";
         }
       }
       @media (max-width: 899px) {
+        .seg {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+        }
         .demo th:nth-child(2),
         .demo td:nth-child(2) {
           display: none;

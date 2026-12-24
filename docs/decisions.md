@@ -7,6 +7,6 @@
 - **Exportação**: CSV por área com proteção contra injeção de fórmula e backup JSON (anexos só com `?files=1`).
 - **Certificado sem senha**: só metadados e validade, com alerta de 30 dias.
 - **Sem provedor, erro claro**: SMTP, Pix, Stripe e Mercado Pago vêm do ambiente; sem configuração a operação responde 503. Demonstração só com `SEED_DEMO=1` e, em produção, também `ALLOW_DEMO_SEED=1`.
-- **Identidade**: vinho `#3D1220`, cobre `#B87333` contido, marfim `#FAF7F2`; Newsreader + Instrument Sans; ícones Lucide (ISC) e glifo Stamp como marca; sem morphicons.
+- **Identidade**: fundo `#F6F7F6`, cartões brancos, grafite `#111614`, esmeralda `#0E7A5F` contido; Plus Jakarta Sans + JetBrains Mono; fio de 1px, raio 3 a 4px; marca própria (check sobre a base do carimbo) e ícones Lucide (ISC); sem morphicons.
 - **Sidebar de competência**: o contador vive por competência e carteira; a competência escolhida no topo filtra Mesa, Honorários e geração. Muitos destinos e tabela larga pedem lista vertical agrupada, com barra inferior + Mais no celular.
 - **Idiomas**: `test/i18n.test.ts` exige as mesmas chaves em pt/en/es, parâmetros iguais e copy sem primeira pessoa; mensagens de erro do servidor continuam em português.

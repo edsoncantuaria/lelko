@@ -386,7 +386,7 @@ type Tab = "charges" | "contracts" | "receipts";
         margin-bottom: 18px;
       }
       .stats > div {
-        padding: 12px 16px;
+        padding: 16px 18px;
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -396,14 +396,16 @@ type Tab = "charges" | "contracts" | "receipts";
         border-left: 1px solid var(--hair);
       }
       .stats span {
-        font-size: 12px;
+        font: 500 10.5px/1.5 var(--font-mono);
         color: var(--muted);
-        font-weight: 600;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
       }
       .stats strong {
-        font: 500 26px/1.15 var(--font-display);
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
         white-space: nowrap;
       }
       .stats .ok {
@@ -411,6 +413,9 @@ type Tab = "charges" | "contracts" | "receipts";
       }
       .stats .bad {
         color: var(--late);
+      }
+      .tab-panel-head {
+        align-items: flex-start;
       }
       .tab-panel-head .toolbar {
         flex: 1;
@@ -431,7 +436,7 @@ type Tab = "charges" | "contracts" | "receipts";
         .stats {
           grid-template-columns: 1fr 1fr;
         }
-        .stats > div:nth-child(3) {
+        .stats > div + div:nth-child(3) {
           border-left: 0;
         }
         .stats > div:nth-child(n + 3) {

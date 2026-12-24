@@ -33,7 +33,7 @@ import { Store } from "../core/store";
         height: 26px;
         padding: 0;
         border: 1px solid transparent;
-        border-radius: 5px;
+        border-radius: var(--radius);
         background: transparent;
         opacity: 0.6;
         transition:
@@ -45,7 +45,7 @@ import { Store } from "../core/store";
       }
       button[aria-pressed="true"] {
         opacity: 1;
-        border-color: var(--copper);
+        border-color: var(--accent);
       }
       img {
         width: 20px;

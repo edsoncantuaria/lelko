@@ -31,9 +31,9 @@ import { Shell } from "./shell/shell";
     }
   `,
   styles: [
-    ".boot{min-height:100dvh;background:var(--wine-900)}",
-    ".boot-error{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--ivory)}",
-    ".boot-error h1{font:500 28px/1.15 var(--font-display)}",
+    ".boot{min-height:100dvh;background:var(--bg)}",
+    ".boot-error{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--bg)}",
+    ".boot-error h1{font-size:24px;font-weight:600;letter-spacing:-0.025em}",
     ".boot-error p{color:var(--muted);max-width:44ch}",
   ],
 })

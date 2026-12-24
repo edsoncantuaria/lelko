@@ -4,11 +4,11 @@
   "descricao": "Escritório de contabilidade por competência: clientes por regime, obrigações e vencimentos, documentos, tarefas, honorários com recibo, certidões e certificados digitais.",
   "renomeado_de": "Brivra (reprovado: homônimo B2B e pronúncia áspera; Lelko aprovado na revisão de nomes)",
   "fingerprint": {
-    "layout": "Landing: hero vinho alinhado à esquerda com faixa de seis folhas de competência (carimbo assenta nas fechadas), prova interativa por regime em mesa de obrigações, jornada numerada em linhas, cobertura em lista de definição e planos em régua única; app: sidebar marfim 236px com seletor de competência, busca por cliente/CNPJ e grupos Operação/Carteira/Financeiro com contadores, tabela larga à direita e ficha do cliente em gaveta",
-    "tipografia": "Newsreader Variable (títulos e números de competência) + Instrument Sans Variable (interface tabular)",
-    "cor": "campo vinho profundo #3D1220, cobre #B87333 só em ação primária/item ativo/carimbo, marfim #FAF7F2, painel #F1E8E0, tinta #2A151C, hairline #E4D5CC",
-    "forma": "selo vinho de canto dobrado com glifo Stamp (Lucide), raio 6 a 8, bordas hairline, tabelas densas sem cards, carimbo girado como marca de entrega",
-    "navegacao": "sidebar esquerda larga com competência no topo e contadores por grupo no desktop; barra inferior com 4 destinos + Mais no celular",
+    "layout": "Landing: topbar flutuante, hero claro alinhado à esquerda com faixa de seis fichas de competência (carimbo assenta nas fechadas), prova interativa por regime em mesa de obrigações, jornada numerada em linhas ao lado do título, cobertura em fichas de fio fino, três planos e fecho em grafite; app: sidebar branca 236px com seletor de competência, busca por cliente/CNPJ e grupos Operação/Carteira/Financeiro com contadores, tabela larga à direita e ficha do cliente em gaveta",
+    "tipografia": "Plus Jakarta Sans Variable (títulos 600/700 e interface) + JetBrains Mono Variable (rótulos, metadados e numeração)",
+    "cor": "neutro frio claro #F6F7F6 e branco, grafite #111614, esmeralda #0E7A5F contido em ação primária/item ativo/carimbo, realce #E6F3EE, fio rgb(17 22 20 / 0.10)",
+    "forma": "selo quadrado esmeralda com check sobre a base do carimbo, raio 3 a 4, fios de 1px, sombra contida, tabelas densas, etiquetas mono, carimbo girado como marca de entrega",
+    "navegacao": "sidebar branca à esquerda com competência no topo e contadores por grupo no desktop; barra inferior com 4 destinos + Mais no celular",
     "movimento": "carimbo assenta (escala e rotação) ao fechar competência/entregar, números de competência embaralham e assentam (Shuffle), seções revelam na rolagem (ScrollReveal), reduced-motion estático"
   },
   "comparativo_4_de_6": {
@@ -16,10 +16,13 @@
     "Vekaro": "difere em layout, tipografia (Archivo+Plex), cor (grafite), forma (Gauge placa), navegacao (barra grafite), movimento (SpotlightCard/Magnet): 6/6",
     "Habora": "difere em layout, tipografia (Sora+Manrope), cor (azul-noite), forma (KeyRound arco), navegacao (indice predio), movimento (ScrollStack/RotatingText): 6/6",
     "Mirton": "difere em layout, tipografia (Montserrat+PublicSans), cor (terracota), forma (MapPinHouse), navegacao (masthead breadcrumb), movimento (SplitFlapText/ScrollVelocity): 6/6",
-    "Brivra (anterior)": "difere em tipografia, cor, forma, navegacao (topbar oliva -> sidebar), movimento: 5/6 (layout da landing também mudou)"
+    "Brivra (anterior)": "difere em tipografia, cor, forma, navegacao (topbar oliva -> sidebar), movimento: 5/6 (layout da landing também mudou)",
+    "Nulva": "compartilha a família de verde (lá é campo de fundo; aqui é só acento sobre neutro) e o mono JetBrains; difere em layout, tipografia principal, forma, navegacao e uso da cor: 5/6",
+    "Mevra": "compartilha Plus Jakarta Sans; difere em layout, cor, forma, navegacao e movimento: 5/6",
+    "RotaNow": "compartilha o acento esmeralda e o mono JetBrains; difere em layout, tipografia principal, forma, navegacao e movimento: 5/6"
   },
   "referencias": [
-    "Refero Styles: Slash (serifa editorial + cobre pequeno)",
+    "Acabamento do portfólio edsondev: fio fino, raio curto, sombra contida, rótulo mono (princípio, sem copiar cor nem layout)",
     "React Bits: Shuffle e ScrollReveal (implementação própria)",
     "Scrolltide The Long Light (páginas que viram em camadas)",
     "Landingfolio Abacus (prova central do produto)",
@@ -27,23 +30,26 @@
     "CTA Gallery: Finance (verbo+objeto, secundário texto+seta)"
   ],
   "anti_padrao": [
-    "papel quadriculado e oliva do Brivra",
+    "campo vinho, marfim, cobre e serifa da primeira identidade",
     "creme pastel, Inter, CTA preto",
     "hero centralizado com dois aparelhos",
     "cards SaaS repetidos",
     "morphicons e chevron artesanal"
   ],
   "paleta": [
-    "#3D1220 vinho (campo/sidebar de competência)",
-    "#B87333 cobre (ação, ativo, carimbo)",
-    "#FAF7F2 marfim",
-    "#F1E8E0 painel",
-    "#2A151C tinta",
-    "#E4D5CC hairline"
+    "#0E7A5F esmeralda (ação, ativo, carimbo)",
+    "#0B6450 esmeralda hover",
+    "#084F3F esmeralda pressionado",
+    "#E6F3EE realce",
+    "#111614 grafite (texto)",
+    "#56615C texto secundário",
+    "#F6F7F6 fundo",
+    "#FFFFFF cartão",
+    "#F0F2F1 superfície sutil"
   ],
   "fontes": [
-    "Newsreader Variable",
-    "Instrument Sans Variable"
+    "Plus Jakarta Sans Variable",
+    "JetBrains Mono Variable"
   ],
-  "icone": "Stamp (lucide-angular) branco em selo vinho de canto dobrado; favicon, landing, login, sistema e README"
+  "icone": "selo quadrado esmeralda com check branco sobre a base de um carimbo; favicon, landing, login, sistema e README"
 }

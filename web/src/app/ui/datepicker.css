@@ -7,17 +7,18 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 36px;
-  padding: 0 10px;
-  background: #fff;
+  min-height: var(--control);
+  padding: 0 11px;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: var(--ink);
   font: inherit;
   text-align: left;
+  white-space: nowrap;
 }
 .date-btn:hover {
-  border-color: var(--wine-400);
+  border-color: var(--ink);
 }
 .date-btn,
 .nav,
@@ -30,10 +31,26 @@
     color 140ms var(--ease-natural);
 }
 .date-btn:focus-visible {
-  border-color: var(--copper);
+  border-color: var(--accent);
+  outline-offset: 0;
 }
 .placeholder {
   color: var(--muted);
+}
+:host-context(.competence) .date-btn {
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 4px;
+  border-color: var(--hair);
+  font-size: 13px;
+  font-weight: 600;
+}
+:host-context(.competence) .date-btn:hover {
+  border-color: var(--hair-hover);
+}
+:host-context(.competence) .date-btn:focus-visible {
+  border-color: var(--accent);
 }
 .popover {
   position: fixed;
@@ -44,10 +61,10 @@
   overflow-y: auto;
   animation: dateIn 150ms var(--ease-natural);
   padding: 10px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 6px 20px rgb(61 18 32 / 14%);
+  background: var(--card);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
 }
 .head {
   display: flex;
@@ -56,7 +73,9 @@
   margin-bottom: 8px;
 }
 .head strong {
-  font: 500 16px var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   text-transform: capitalize;
 }
 .nav {
@@ -65,12 +84,12 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
 }
 .nav:hover {
-  background: var(--panel);
+  background: var(--subtle);
 }
 .week,
 .days {
@@ -80,7 +99,7 @@
 }
 .week span {
   text-align: center;
-  font-size: 11px;
+  font: 500 10.5px var(--font-mono);
   color: var(--muted);
   padding: 4px 0;
 }
@@ -88,7 +107,7 @@
 .months button {
   min-height: 34px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -96,18 +115,18 @@
 }
 .days button:hover,
 .months button:hover {
-  background: var(--panel);
+  background: var(--subtle);
 }
 .days .out {
-  color: #a58d92;
+  color: var(--muted);
 }
 .days .today {
-  box-shadow: inset 0 0 0 1px var(--copper);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .days .sel,
 .months .sel {
-  background: var(--copper);
-  color: var(--on-copper);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 .months {
@@ -127,7 +146,7 @@
 .link {
   border: 0;
   background: transparent;
-  color: var(--copper-ink);
+  color: var(--accent-hover);
   font: 600 13px var(--font-ui);
   padding: 6px 4px;
 }

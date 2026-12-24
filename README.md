@@ -51,7 +51,7 @@ Angular 20 · Hono · TypeScript · node:sqlite · Zod · Nodemailer · Lucide A
 
 ## Identity
 
-Deep wine `#3D1220` for the field and the period sidebar, copper `#B87333` only on the primary action, the active item and the stamp; Newsreader for headings, Instrument Sans for the interface; Lucide icons, with the Stamp glyph on a folded-corner seal as the mark.
+Cool light neutrals and white surfaces with graphite text; emerald `#0E7A5F` only on the primary action, the active item and the stamp; Plus Jakarta Sans for headings and interface, JetBrains Mono for labels and metadata; Lucide icons, with a check over a stamp base on an emerald square as the mark.
 
 ## Running locally
 

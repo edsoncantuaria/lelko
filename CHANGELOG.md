@@ -2,6 +2,7 @@
 
 ## Não lançada
 
+- Repaginada visual de landing, acesso, sistema e recibo: neutros claros com esmeralda e grafite, Plus Jakarta Sans + JetBrains Mono, marca e favicon novos; contraste AA; ajustes de alinhamento no celular e na gaveta.
 - Auditoria de UX e produto: animações em GPU com curva natural e reduced-motion, modais empilhados com foco/Esc por camada, abas acessíveis em Honorários/Relatório/Conta e gaveta do cliente, rolagem única por área.
 - Máscaras e validação BR (telefone, CPF/CNPJ com dígito verificador, reais, percentual e datas), CTA de cadastro em seleção vazia, toast único com níveis, falha de rede sem deslogar.
 - Edição de certidão, certificado e documento; filtros por cliente/competência; exportação de documentos e contratos; impressão do relatório; contato por telefone/WhatsApp/e-mail na ficha.

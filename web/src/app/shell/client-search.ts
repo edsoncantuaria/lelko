@@ -71,16 +71,17 @@ import type { Row } from "../core/types";
         display: flex;
         align-items: center;
         gap: 8px;
-        min-height: 36px;
+        min-height: var(--control);
         padding: 0 10px;
-        background: #fff;
-        border: 1px solid var(--hair);
-        border-radius: 6px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
         color: var(--muted);
         transition: border-color 140ms var(--ease-natural);
       }
       .box:focus-within {
-        border-color: var(--wine-700);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
       }
       input {
         flex: 1;
@@ -101,10 +102,10 @@ import type { Row } from "../core/types";
         margin: 0;
         padding: 4px;
         list-style: none;
-        background: #fff;
-        border: 1px solid var(--hair);
-        border-radius: 8px;
-        box-shadow: 0 10px 28px rgb(42 21 28 / 14%);
+        background: var(--card);
+        border: 1px solid var(--hair-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-pop);
         max-height: 320px;
         overflow-y: auto;
         animation: searchIn 140ms var(--ease-natural);
@@ -116,19 +117,19 @@ import type { Row } from "../core/types";
         width: 100%;
         padding: 6px 8px;
         border: 0;
-        border-radius: 6px;
+        border-radius: var(--radius);
         background: transparent;
         text-align: left;
         transition: background 120ms var(--ease-natural);
       }
       .results button:hover,
       .results button:focus-visible {
-        background: var(--panel);
+        background: var(--subtle);
       }
       .results .create {
-        color: var(--copper-ink);
+        color: var(--accent-hover);
         font-weight: 600;
-        border: 1px dashed var(--copper);
+        border: 1px dashed var(--accent);
         margin-top: 4px;
       }
       strong {

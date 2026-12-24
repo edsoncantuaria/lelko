@@ -17,11 +17,11 @@ import { initials } from "../core/format";
         flex: none;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
-        background: var(--panel);
+        border-radius: var(--radius);
+        background: var(--accent-soft);
         border: 1px solid var(--hair);
-        color: var(--wine-700);
-        font: 600 11px/1 var(--font-ui);
+        color: var(--accent-press);
+        font: 700 10.5px/1 var(--font-ui);
         overflow: hidden;
       }
       :host(.round) {

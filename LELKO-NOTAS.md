@@ -16,12 +16,12 @@ Brivra reprovado na revisão de nomes (homônimo B2B Nordic-GCC, pronúncia ásp
 
 | Fonte | Traduzido como |
 | --- | --- |
-| Refero Styles — Slash | serifa editorial + cobre pequeno; campo vinho no hero/sidebar de competência e app claro (sem dark total) |
+| Portfólio edsondev | acabamento (fio fino, raio curto, sombra contida, rótulo mono), sem copiar cor nem layout; identidade própria em esmeralda e grafite |
 | React Bits — Shuffle, ScrollReveal | `ui/shuffle.ts` (dígitos embaralham e assentam) e `ui/reveal.ts` (IntersectionObserver); código próprio, reduced-motion estático |
 | Scrolltide — The Long Light | faixa de seis folhas de competência na landing, carimbo que assenta nas fechadas (parcial, sem copiar) |
 | Landingfolio — Abacus | prova central: mesa interativa por regime com o catálogo real (`src/catalog.ts`), vencimentos e carimbo de entrega |
-| Navbar Gallery — Supabase | sidebar densa 236px marfim com competência, busca, grupos e contadores |
-| CTA Gallery — Finance | um CTA cobre verbo+objeto por tela, secundário texto+seta, contraste AA |
+| Navbar Gallery — Supabase | sidebar densa 236px branca com competência, busca, grupos e contadores |
+| CTA Gallery — Finance | um CTA esmeralda verbo+objeto por tela, secundário com borda fina ou texto+seta, contraste AA |
 
 Fora de uso, conforme pedido: Velmia, Vekaro, Habora, Mirton (identidades e componentes listados no prompt).
 
@@ -31,7 +31,7 @@ O contador vive por competência e carteira, tem muitos destinos e tabelas larga
 
 ## Ícone
 
-`Stamp` do pacote `lucide-angular` (ISC, licença em `web/src/assets/LICENSE-lucide.txt`), branco em selo vinho `#3D1220` de canto dobrado com dobra cobre. Mesmo desenho em `app-mark` (landing, login, sidebar), `favicon.svg`, `icon-192.png`, README (`docs/assets/logo.svg`). Ícones de UI só Lucide (`ui/icon.ts`); `morphicons` e `state-chevron` removidos.
+Marca própria: check branco sobre a base de um carimbo em quadrado esmeralda `#0E7A5F`. Mesmo desenho em `app-mark` (landing, login, sidebar), `favicon.svg`, `icon-192.png` e README (`docs/assets/logo.svg`). Ícones de UI só Lucide (`ui/icon.ts`, licença em `web/src/assets/LICENSE-lucide.txt`); `morphicons` e `state-chevron` removidos.
 
 ## Matriz de funcionalidades e cobertura
 

@@ -1,45 +1,34 @@
 import { Component, Input } from "@angular/core";
-import { LucideAngularModule, Stamp } from "lucide-angular";
 
-/** Selo da marca: Stamp (Lucide) branco em selo vinho de canto dobrado. */
+/** Selo da marca: check sobre a base de um carimbo, em quadrado esmeralda. */
 @Component({
   selector: "app-mark",
   standalone: true,
-  imports: [LucideAngularModule],
   template: `
-    <svg viewBox="0 0 32 32" aria-hidden="true" class="seal">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill="#0E7A5F" />
       <path
-        d="M0 6a6 6 0 0 1 6-6h15l11 11v15a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z"
-        fill="#3D1220"
+        d="M9 13.8l4.8 4.8L23 9.4"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
-      <path d="M21 0l11 11h-7a4 4 0 0 1-4-4z" fill="#B87333" />
+      <rect x="8" y="22.5" width="16" height="2.6" rx="1.3" fill="#A9E4CF" />
     </svg>
-    <lucide-icon
-      class="glyph"
-      [img]="stamp"
-      [size]="size * 0.56"
-      [strokeWidth]="1.9"
-      color="#FAF7F2"
-    />
   `,
   styles: [
     `
       :host {
-        position: relative;
         display: inline-block;
         flex: none;
         line-height: 0;
       }
-      .seal {
+      svg {
         width: 100%;
         height: 100%;
         display: block;
-      }
-      .glyph {
-        position: absolute;
-        left: 50%;
-        top: 54%;
-        transform: translate(-50%, -50%);
       }
     `,
   ],
@@ -47,5 +36,4 @@ import { LucideAngularModule, Stamp } from "lucide-angular";
 })
 export class Mark {
   @Input() size = 32;
-  readonly stamp = Stamp;
 }

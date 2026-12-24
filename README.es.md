@@ -51,7 +51,7 @@ Angular 20 · Hono · TypeScript · node:sqlite · Zod · Nodemailer · Lucide A
 
 ## Identidad
 
-Vino profundo `#3D1220` en el campo y la barra lateral del período, cobre `#B87333` solo en la acción principal, el elemento activo y el sello; Newsreader en títulos e Instrument Sans en la interfaz; iconos Lucide, con el glifo Stamp en un sello de esquina doblada como marca.
+Neutros fríos claros y superficies blancas con texto grafito; esmeralda `#0E7A5F` solo en la acción principal, el elemento activo y el sello; Plus Jakarta Sans en títulos e interfaz, JetBrains Mono en etiquetas y metadatos; iconos Lucide, con un check sobre la base de un sello en un cuadrado esmeralda como marca.
 
 ## Cómo ejecutar
 

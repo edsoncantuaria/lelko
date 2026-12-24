@@ -239,11 +239,11 @@ type Filter = "open" | "done" | "canceled" | "all";
         border: 0;
         background: transparent;
         padding: 2px;
-        color: var(--wine-700);
+        color: var(--muted);
         border-radius: 50%;
       }
       .check:hover:not(:disabled) {
-        color: var(--copper-ink);
+        color: var(--accent);
       }
       .check.small {
         padding: 0;

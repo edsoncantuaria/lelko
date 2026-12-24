@@ -178,12 +178,11 @@ interface Cell {
         overflow: hidden;
       }
       .wd {
-        padding: 8px 6px;
-        background: var(--panel);
+        padding: 10px 6px;
+        background: var(--faint);
         border-bottom: 1px solid var(--hair);
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
+        font: 500 10.5px/1.4 var(--font-mono);
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--muted);
         text-align: center;
@@ -194,8 +193,9 @@ interface Cell {
         border: 0;
         border-right: 1px solid var(--hair);
         border-bottom: 1px solid var(--hair);
-        background: #fff;
+        background: var(--card);
         text-align: left;
+        transition: background 140ms var(--ease-natural);
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -204,11 +204,11 @@ interface Cell {
         border-right: 0;
       }
       .day:hover {
-        background: #fcfaf7;
+        background: var(--accent-soft);
       }
       .day.out {
-        background: var(--ivory);
-        color: var(--line);
+        background: var(--faint);
+        color: var(--muted);
       }
       .day.today b {
         display: inline-grid;
@@ -216,11 +216,11 @@ interface Cell {
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: var(--copper);
-        color: var(--on-copper);
+        background: var(--accent);
+        color: var(--on-accent);
       }
       .day.sel {
-        box-shadow: inset 0 0 0 2px var(--wine-700);
+        box-shadow: inset 0 0 0 2px var(--accent);
       }
       .marks {
         display: flex;
@@ -237,14 +237,14 @@ interface Cell {
         background: var(--late);
       }
       .dot.open {
-        background: var(--copper);
+        background: #c98a06;
       }
       .dot.ok {
         background: var(--ok);
       }
       .dot.task {
         background: transparent;
-        border: 2px solid var(--wine-700);
+        border: 2px solid var(--ink);
         width: 9px;
         height: 9px;
         border-radius: 2px;
@@ -261,7 +261,10 @@ interface Cell {
         top: 16px;
       }
       .agenda h2 {
-        font: 500 20px/1.2 var(--font-display);
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
         margin-bottom: 8px;
       }
       ul {
@@ -300,6 +303,7 @@ interface Cell {
       }
       .seg .label {
         min-width: 150px;
+        white-space: nowrap;
         text-transform: capitalize;
       }
       @media (max-width: 899px) {

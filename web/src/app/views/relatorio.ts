@@ -307,12 +307,13 @@ type Tab = "clients" | "responsible" | "fees" | "validity";
       .stats {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
+        margin-bottom: 14px;
       }
       .stats.three {
         grid-template-columns: repeat(3, 1fr);
       }
       .stats > div {
-        padding: 12px 16px;
+        padding: 16px 18px;
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -322,14 +323,16 @@ type Tab = "clients" | "responsible" | "fees" | "validity";
         border-left: 1px solid var(--hair);
       }
       .stats span {
-        font-size: 12px;
+        font: 500 10.5px/1.5 var(--font-mono);
         color: var(--muted);
-        font-weight: 600;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
       }
       .stats strong {
-        font: 500 28px/1.15 var(--font-display);
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
         white-space: nowrap;
       }
       .stats .ok {
@@ -345,9 +348,10 @@ type Tab = "clients" | "responsible" | "fees" | "validity";
         list-style: none;
         margin: 0;
         padding: 0;
-        background: #fff;
+        background: var(--card);
         border: 1px solid var(--hair);
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
       }
       .alerts li {
         display: flex;
@@ -389,10 +393,10 @@ type Tab = "clients" | "responsible" | "fees" | "validity";
         flex-wrap: wrap;
         padding: 12px 14px;
         margin: 10px 0;
-        border: 1px solid #e6b9b4;
-        border-radius: 8px;
-        background: #fbeeec;
-        color: #7a1f1a;
+        border: 1px solid var(--late-line);
+        border-radius: var(--radius-lg);
+        background: var(--late-soft);
+        color: var(--late-hover);
       }
       .error-box span {
         display: inline-flex;
@@ -412,8 +416,15 @@ type Tab = "clients" | "responsible" | "fees" | "validity";
         .stats.three {
           grid-template-columns: 1fr 1fr;
         }
-        .stats > div:nth-child(odd) {
+        .stats > div + div:nth-child(odd) {
           border-left: 0;
+        }
+        .stats > div:nth-child(n + 3) {
+          border-top: 1px solid var(--hair);
+        }
+        .toolbar app-date {
+          flex: 1 1 140px;
+          min-width: 140px;
         }
       }
     `,

@@ -320,7 +320,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         position: fixed;
         inset: 0;
         z-index: 60;
-        background: rgb(42 21 28 / 45%);
+        background: var(--scrim);
         animation: fade 160ms var(--ease-natural);
       }
       .drawer {
@@ -329,13 +329,13 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         top: 0;
         right: 0;
         bottom: 0;
-        width: min(460px, 100%);
+        width: min(520px, 100%);
         overflow-y: auto;
         scrollbar-gutter: stable;
-        padding: 20px;
-        background: var(--ivory);
+        padding: 22px;
+        background: var(--card);
         border-left: 1px solid var(--hair);
-        box-shadow: -18px 0 40px rgb(42 21 28 / 18%);
+        box-shadow: -18px 0 40px -12px rgb(17 17 16 / 0.22);
         animation: slide 240ms var(--ease-natural);
       }
       .drawer:focus {
@@ -352,7 +352,10 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
       }
       h2 {
         margin: 0;
-        font: 500 24px/1.15 var(--font-display);
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
       }
       .x {
         display: grid;
@@ -360,7 +363,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         width: 32px;
         height: 32px;
         border: 0;
-        border-radius: 6px;
+        border-radius: var(--radius);
         background: transparent;
         color: var(--muted);
         transition:
@@ -368,7 +371,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
           color 140ms var(--ease-natural);
       }
       .x:hover {
-        background: var(--panel);
+        background: var(--subtle);
       }
       .actions {
         display: flex;
@@ -388,7 +391,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        color: var(--copper-ink);
+        color: var(--accent-hover);
         text-decoration: none;
         font-weight: 600;
       }
@@ -403,10 +406,14 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
       }
       .tabs {
         margin-top: 14px;
+        gap: 0;
       }
       .tabs button[role="tab"] {
         font-size: 12.5px;
-        padding: 0 9px;
+        padding: 0 6px;
+      }
+      .tabs .count {
+        margin-left: 4px;
       }
       section {
         padding: 8px 0 14px;
@@ -416,14 +423,14 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
       }
       h3 {
         margin: 0;
-        font: 600 12px/1.4 var(--font-ui);
-        letter-spacing: 0.06em;
+        font: 500 11px/1.4 var(--font-mono);
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--muted);
       }
       h3 small {
         font-weight: 600;
-        color: var(--wine-700);
+        color: var(--accent-hover);
       }
       .line {
         display: flex;
@@ -434,6 +441,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         border-top: 1px solid var(--hair);
       }
       .line > span {
+        flex: 1;
         display: flex;
         flex-direction: column;
         min-width: 0;
