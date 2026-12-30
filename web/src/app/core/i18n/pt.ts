@@ -420,6 +420,9 @@ export const pt = {
   "acc.chargeCreated": "Cobrança gerada.",
   "acc.link": "Pagamento",
   "acc.openCheckout": "Abrir pagamento",
+  "acc.limitReached": "Limite do plano atingido",
+  "acc.copyPix": "Copiar Pix",
+  "acc.pixCopied": "Código Pix copiado.",
 
   "auth.enter": "Entrar",
   "auth.logout": "Sair",

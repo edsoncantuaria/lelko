@@ -422,6 +422,9 @@ export const es: Record<Key, string> = {
   "acc.chargeCreated": "Cobro generado.",
   "acc.link": "Pago",
   "acc.openCheckout": "Abrir pago",
+  "acc.limitReached": "Límite del plan alcanzado",
+  "acc.copyPix": "Copiar Pix",
+  "acc.pixCopied": "Código Pix copiado.",
 
   "auth.enter": "Entrar",
   "auth.logout": "Salir",

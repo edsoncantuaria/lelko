@@ -184,6 +184,7 @@ test("abas separam seções; cadastros saem do topo e não há formulário no ro
   ).toHaveAttribute("aria-selected", "true");
 
   await page.locator(".side .firm").click();
+  await page.getByRole("menuitem", { name: "Plano e cobrança" }).click();
   await expect(page.locator("#acc-panel-plan")).toBeVisible();
   await page.getByRole("tab", { name: "Equipe" }).click();
   await page.getByRole("button", { name: "Adicionar usuário" }).click();

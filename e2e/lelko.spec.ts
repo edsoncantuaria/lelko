@@ -34,6 +34,10 @@ async function register(page: Page, firm: string, email: string) {
 }
 const nav = (page: Page, name: string) =>
   page.locator(".side .item", { hasText: new RegExp(`^\\s*${name}`) }).click();
+const signOut = async (page: Page) => {
+  await page.locator(".side .firm").click();
+  await page.getByRole("menuitem", { name: "Sair" }).click();
+};
 const row = (page: Page, text: RegExp | string) =>
   page.getByRole("row", { name: text }).first();
 
@@ -213,7 +217,7 @@ test("fluxo completo com dado criado na tela, relogar e isolamento", async ({
   expect(download.suggestedFilename()).toMatch(/lelko-obrigacoes/);
 
   // relogar persiste; outro escritório não enxerga nada
-  await page.locator(".side").getByRole("button", { name: /Sair/ }).click();
+  await signOut(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Cada competência",
   );
@@ -228,7 +232,7 @@ test("fluxo completo com dado criado na tela, relogar e isolamento", async ({
   await expect(
     page.getByRole("button", { name: "Cliente Fluxo LTDA" }).first(),
   ).toBeVisible();
-  await page.locator(".side").getByRole("button", { name: /Sair/ }).click();
+  await signOut(page);
   await register(page, "Outro Escritório", `outro+${Date.now()}@lelko.test`);
   await nav(page, "Clientes");
   await expect(page.getByText("Nenhum cliente na carteira")).toBeVisible();
@@ -277,11 +281,27 @@ test("escritório de demonstração: telas, alertas de validade e plano", async 
   await expect(
     page.getByText("notas-de-saida-exemplo.pdf").first(),
   ).toBeVisible();
-  await page
-    .locator(".side")
-    .getByRole("button", { name: /Escritório Exemplo/ })
-    .click();
-  await expect(page.getByText("Em uso:")).toBeVisible();
+  // plano sai da navegação e vive no menu da conta (teclado, Escape e clique fora)
+  await expect(
+    page.locator(".side .item", { hasText: /Conta|Plano/ }),
+  ).toHaveCount(0);
+  const account = page.locator(".side .firm");
+  const planItem = page.getByRole("menuitem", { name: "Plano e cobrança" });
+  await account.press("Enter");
+  await expect(planItem).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(planItem).toHaveCount(0);
+  await expect(account).toBeFocused();
+  await account.click();
+  await page.locator(".main").click({ position: { x: 5, y: 5 } });
+  await expect(planItem).toHaveCount(0);
+  await account.click();
+  await planItem.click();
+  await page.getByRole("button", { name: /^Rede/ }).click();
+  await expect(page.getByRole("button", { name: /^Rede/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByRole("button", { name: "Gerar cobrança" }).click();
   await expect(page.getByText(/não configurado/).first()).toBeVisible();
 });

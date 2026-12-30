@@ -154,69 +154,11 @@
   padding-top: 10px;
   border-top: 1px solid var(--hair);
 }
-.firm {
-  transition: background 140ms var(--ease-natural);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  text-align: left;
-  min-width: 0;
-  position: relative;
-}
-.firm:hover {
-  background: var(--subtle);
-}
-.firm.on {
-  background: var(--accent-soft);
-}
-.firm span {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.firm strong {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.firm small {
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .foot-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 4px;
-}
-.out {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 500;
-  padding: 4px 6px;
-  border-radius: var(--radius);
-}
-.out {
-  transition:
-    color 140ms var(--ease-natural),
-    background 140ms var(--ease-natural);
-}
-.out:hover {
-  color: var(--late);
 }
 .main {
   min-width: 0;
@@ -284,8 +226,7 @@
   }
   .brand span,
   .group h2,
-  .item span,
-  .firm span {
+  .item span {
     white-space: nowrap;
     transition:
       opacity 160ms var(--ease-natural),
@@ -293,8 +234,7 @@
   }
   .rail .brand span,
   .rail .group h2,
-  .rail .item span,
-  .rail .firm span {
+  .rail .item span {
     position: absolute;
     opacity: 0;
     visibility: hidden;
@@ -317,9 +257,6 @@
   .rail app-client-search,
   .rail .foot-row {
     display: none;
-  }
-  .rail .firm {
-    padding: 6px 5px;
   }
 }
 

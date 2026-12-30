@@ -17,64 +17,7 @@ export interface MenuItem {
   run: () => void;
 }
 
-/** Menu "…" de ações secundárias (role=menu, teclado e foco devolvido ao gatilho). */
-@Component({
-  selector: "app-menu",
-  standalone: true,
-  imports: [Icon],
-  template: `
-    <button
-      #btn
-      type="button"
-      class="more"
-      aria-haspopup="menu"
-      [attr.aria-expanded]="open"
-      [attr.aria-label]="label"
-      (click)="toggle($event)"
-    >
-      <app-icon name="more" [size]="18" />
-    </button>
-    @if (open) {
-      <div #pop class="popover" role="menu" (keydown)="onKey($event)">
-        @for (item of shown; track item.label) {
-          <button
-            type="button"
-            role="menuitem"
-            [class.danger]="item.danger"
-            (click)="choose(item, $event)"
-          >
-            @if (item.icon) {
-              <app-icon [name]="item.icon" [size]="15" />
-            }
-            {{ item.label }}
-          </button>
-        }
-      </div>
-    }
-  `,
-  styles: [
-    `
-      :host {
-        display: inline-block;
-      }
-      .more {
-        display: grid;
-        place-items: center;
-        width: 32px;
-        height: 32px;
-        border: 0;
-        border-radius: var(--radius);
-        background: transparent;
-        color: var(--muted);
-        transition:
-          background 140ms var(--ease-natural),
-          color 140ms var(--ease-natural);
-      }
-      .more:hover,
-      .more[aria-expanded="true"] {
-        background: var(--subtle);
-        color: var(--ink);
-      }
+export const MENU_STYLES = `
       .popover {
         position: fixed;
         z-index: 95;
@@ -118,11 +61,72 @@ export interface MenuItem {
           transform: translateY(-4px) scale(0.97);
         }
       }
+`;
+
+/** Menu "…" de ações secundárias (role=menu, teclado e foco devolvido ao gatilho). */
+@Component({
+  selector: "app-menu",
+  standalone: true,
+  imports: [Icon],
+  template: `
+    <button
+      #btn
+      type="button"
+      class="more"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="open"
+      [attr.aria-label]="label"
+      (click)="toggle($event)"
+    >
+      <app-icon name="more" [size]="18" />
+    </button>
+    @if (open) {
+      <div #pop class="popover" role="menu" (keydown)="onKey($event)">
+        @for (item of shown; track item.label) {
+          <button
+            type="button"
+            role="menuitem"
+            [class.danger]="item.danger"
+            (click)="choose(item, $event)"
+          >
+            @if (item.icon) {
+              <app-icon [name]="item.icon" [size]="15" />
+            }
+            {{ item.label }}
+          </button>
+        }
+      </div>
+    }
+  `,
+  styles: [
+    MENU_STYLES,
+    `
+      :host {
+        display: inline-block;
+      }
+      .more {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: var(--radius);
+        background: transparent;
+        color: var(--muted);
+        transition:
+          background 140ms var(--ease-natural),
+          color 140ms var(--ease-natural);
+      }
+      .more:hover,
+      .more[aria-expanded="true"] {
+        background: var(--subtle);
+        color: var(--ink);
+      }
     `,
   ],
 })
 export class Menu {
-  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected host = inject<ElementRef<HTMLElement>>(ElementRef);
   @Input() items: MenuItem[] = [];
   @Input() label = "…";
   @ViewChild("btn") btn?: ElementRef<HTMLButtonElement>;
@@ -167,7 +171,7 @@ export class Menu {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       buttons[(i - 1 + buttons.length) % buttons.length]?.focus();
-    } else if (e.key === "Tab") this.open = false;
+    } else if (e.key === "Tab") this.close();
   }
   @HostListener("document:click", ["$event"])
   outside(e: MouseEvent) {

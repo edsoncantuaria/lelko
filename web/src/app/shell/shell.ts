@@ -11,7 +11,6 @@ import { Counters, counters } from "../core/selectors";
 import { Store } from "../core/store";
 import { TPipe } from "../core/t.pipe";
 import type { ViewKey } from "../core/types";
-import { Avatar } from "../ui/avatar";
 import { DatePicker } from "../ui/datepicker";
 import { Icon } from "../ui/icon";
 import { Lang } from "../ui/lang";
@@ -28,6 +27,7 @@ import { HonorariosView } from "../views/honorarios";
 import { MesaView } from "../views/mesa";
 import { RelatorioView } from "../views/relatorio";
 import { TarefasView } from "../views/tarefas";
+import { AccountMenu } from "./account-menu";
 import { ClientSearch } from "./client-search";
 
 interface NavItem {
@@ -82,7 +82,7 @@ const SIDE_KEY = "lelko.side";
   selector: "app-shell",
   standalone: true,
   imports: [
-    Avatar,
+    AccountMenu,
     DatePicker,
     Icon,
     Lang,
@@ -209,13 +209,9 @@ export class Shell implements OnDestroy {
   get overflow(): ViewKey[] {
     return this.nav
       .flatMap((g) => g.items.map((i) => i.view))
-      .filter((v) => !BOTTOM.includes(v))
-      .concat("conta");
+      .filter((v) => !BOTTOM.includes(v));
   }
   setCompetence(value: string) {
     if (value) this.s.competence = value;
-  }
-  async logout() {
-    await this.s.logout();
   }
 }

@@ -3,6 +3,7 @@ import { FormsModule } from "@angular/forms";
 import { createBillingCharge, openFirm, openUser } from "../actions/account";
 import { tabKeydown } from "../core/a11y";
 import { moneyInput, parseMoney } from "../core/format";
+import type { Store } from "../core/store";
 import { TPipe } from "../core/t.pipe";
 import type { Option, Row } from "../core/types";
 import { Avatar } from "../ui/avatar";
@@ -11,7 +12,7 @@ import { Icon } from "../ui/icon";
 import { Menu, type MenuItem } from "../ui/menu";
 import { ViewBase } from "./view-base";
 
-type Tab = "firm" | "team" | "plan";
+type Tab = Store["accountTab"];
 
 /** Conta: escritório, equipe, plano e cobrança do plano. */
 @Component({
@@ -142,18 +143,26 @@ type Tab = "firm" | "team" | "plan";
           <div class="tab-panel-head">
             <h2>{{ "acc.planTab" | t }}</h2>
           </div>
-          <p class="muted usage">
-            {{ "acc.usage" | t: { c: b.usage.clients, u: b.usage.users } }}
-          </p>
-          <div class="plans">
+          @if (s.planAlert) {
+            <p class="usage" role="status">
+              {{ "acc.limitReached" | t }}.
+              {{ "acc.usage" | t: { c: b.usage.clients, u: b.usage.users } }}
+            </p>
+          }
+          <div class="plans" role="group" [attr.aria-label]="'acc.plan' | t">
             @for (p of b.plans; track p.key) {
-              <div class="plan" [class.current]="p.key === b.plan">
-                <h3>
+              <button
+                type="button"
+                class="plan"
+                [attr.aria-pressed]="p.key === form.plan"
+                (click)="pickPlan(p.key)"
+              >
+                <span class="plan-name">
                   {{ p.name }}
                   @if (p.key === b.plan) {
                     <span class="chip">{{ "acc.current" | t }}</span>
                   }
-                </h3>
+                </span>
                 <strong
                   >{{ money(p.priceCents)
                   }}<small>/{{ "fee.month" | t }}</small></strong
@@ -161,22 +170,13 @@ type Tab = "firm" | "team" | "plan";
                 <span class="muted">{{
                   "acc.limits" | t: { c: p.maxClients, u: p.maxUsers }
                 }}</span>
-              </div>
+              </button>
             }
           </div>
 
           <form class="charge panel" (ngSubmit)="charge()" novalidate>
             <h3>{{ "acc.chargeTitle" | t }}</h3>
             <div class="row">
-              <div class="f">
-                <label for="bp">{{ "acc.plan" | t }}</label><app-combobox
-                  inputId="bp"
-                  [label]="'acc.plan' | t"
-                  [options]="planOptions"
-                  [value]="form.plan"
-                  (valueChange)="pickPlan($event)"
-                />
-              </div>
               <div class="f">
                 <label for="bv">{{ "acc.provider" | t }}</label><app-combobox
                   inputId="bv"
@@ -228,7 +228,7 @@ type Tab = "firm" | "team" | "plan";
                     <th>{{ "acc.provider" | t }}</th>
                     <th class="num">{{ "fee.amount" | t }}</th>
                     <th>{{ "common.status" | t }}</th>
-                    <th class="hide-sm">{{ "acc.link" | t }}</th>
+                    <th>{{ "acc.link" | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -239,8 +239,10 @@ type Tab = "firm" | "team" | "plan";
                         {{ money(c["amountCents"]) }} · {{ c["installments"] }}x
                       </td>
                       <td>{{ c["status"] }}</td>
-                      <td class="hide-sm">
-                        @if (c["checkoutUrl"]) {
+                      <td>
+                        @if (c["status"] !== "pending") {
+                          —
+                        } @else if (c["checkoutUrl"]) {
                           <a
                             [href]="c['checkoutUrl']"
                             target="_blank"
@@ -248,7 +250,14 @@ type Tab = "firm" | "team" | "plan";
                             >{{ "acc.openCheckout" | t }}</a
                           >
                         } @else if (c["pixCode"]) {
-                          <code>{{ c["pixCode"] }}</code>
+                          <code class="hide-sm">{{ c["pixCode"] }}</code>
+                          <button
+                            type="button"
+                            class="btn btn-ghost"
+                            (click)="copyPix(c)"
+                          >
+                            {{ "acc.copyPix" | t }}
+                          </button>
                         }
                       </td>
                     </tr>
@@ -294,6 +303,7 @@ type Tab = "firm" | "team" | "plan";
       }
       .usage {
         margin: 0 0 10px;
+        color: var(--late);
       }
       .plans {
         display: grid;
@@ -304,19 +314,26 @@ type Tab = "firm" | "team" | "plan";
       .plan {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: 4px;
         padding: 14px 16px;
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
         background: var(--card);
         border: 1px solid var(--hair);
         border-radius: var(--radius-lg);
         box-shadow: var(--shadow-card);
+        transition: transform 140ms var(--ease-natural);
       }
-      .plan.current {
+      .plan:active {
+        transform: scale(0.99);
+      }
+      .plan[aria-pressed="true"] {
         border-color: var(--accent);
         box-shadow: inset 0 3px 0 var(--accent);
       }
-      .plan h3 {
-        margin: 0;
+      .plan-name {
         font: 600 15px/1.3 var(--font-ui);
         display: flex;
         gap: 8px;
@@ -346,7 +363,7 @@ type Tab = "firm" | "team" | "plan";
       }
       .row {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 12px;
       }
       .f {
@@ -373,7 +390,12 @@ type Tab = "firm" | "team" | "plan";
   ],
 })
 export class ContaView extends ViewBase implements OnInit {
-  tab: Tab = "plan";
+  get tab(): Tab {
+    return this.s.accountTab;
+  }
+  set tab(value: Tab) {
+    this.s.accountTab = value;
+  }
   tabs: Tab[] = ["firm", "team", "plan"];
   form = { plan: "", provider: "pix", amount: "", installments: "1" };
   ngOnInit() {
@@ -398,12 +420,6 @@ export class ContaView extends ViewBase implements OnInit {
       this.pickPlan(key);
     }
   }
-  get planOptions(): Option[] {
-    return (this.s.billing?.plans ?? []).map((p) => ({
-      value: p.key,
-      label: p.name,
-    }));
-  }
   providers: Option[] = [
     { value: "pix", label: "Pix" },
     { value: "stripe", label: "Stripe" },
@@ -425,6 +441,12 @@ export class ContaView extends ViewBase implements OnInit {
   charge() {
     this.ensureDefaults();
     void createBillingCharge(this.s, this.form);
+  }
+  copyPix(charge: Row) {
+    void this.s.guard(async () => {
+      await navigator.clipboard.writeText(String(charge["pixCode"]));
+      this.s.notify(this.text("acc.pixCopied"));
+    });
   }
   editFirm() {
     openFirm(this.s);

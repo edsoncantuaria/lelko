@@ -423,6 +423,9 @@ export const en: Record<Key, string> = {
   "acc.chargeCreated": "Charge created.",
   "acc.link": "Payment",
   "acc.openCheckout": "Open payment",
+  "acc.limitReached": "Plan limit reached",
+  "acc.copyPix": "Copy Pix",
+  "acc.pixCopied": "Pix code copied.",
 
   "auth.enter": "Sign in",
   "auth.logout": "Sign out",

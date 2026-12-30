@@ -42,6 +42,7 @@ export class Store {
   users: Row[] = [];
   firm: Row = {};
   billing: Billing | null = null;
+  accountTab: "firm" | "team" | "plan" = "plan";
   report: Record<string, unknown> | null = null;
   reportFrom = "";
   reportTo = "";
@@ -252,6 +253,20 @@ export class Store {
     this.authMode = mode;
     this.screen = "auth";
     this.authNotice = "";
+  }
+  /** Limite do plano atingido: único alerta de plano que o backend sustenta. */
+  get planAlert(): boolean {
+    const b = this.billing;
+    const plan = b?.plans.find((p) => p.key === b.plan);
+    return (
+      !!b &&
+      !!plan &&
+      (b.usage.clients >= plan.maxClients || b.usage.users >= plan.maxUsers)
+    );
+  }
+  openPlan() {
+    this.accountTab = "plan";
+    this.go("conta");
   }
   async logout() {
     await api("/api/auth/logout", "POST", {}).catch(() => undefined);
