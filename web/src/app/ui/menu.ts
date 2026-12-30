@@ -81,7 +81,8 @@ export interface MenuItem {
         max-height: calc(100dvh - 16px);
         max-width: calc(100vw - 16px);
         overflow-y: auto;
-        animation: menuIn 140ms var(--ease-natural);
+        animation: menuIn 180ms var(--ease-out);
+        transform-origin: top;
         padding: 4px;
         background: var(--card);
         border: 1px solid var(--hair-strong);
@@ -114,7 +115,7 @@ export interface MenuItem {
       @keyframes menuIn {
         from {
           opacity: 0;
-          transform: translateY(-4px);
+          transform: translateY(-4px) scale(0.97);
         }
       }
     `,

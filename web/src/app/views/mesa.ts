@@ -186,7 +186,7 @@ type Filter = "all" | "open" | "late" | "done";
                   <td>
                     {{ o["name"] }}
                     @if (o["protocol"]) {
-                      <span class="cell-sub"
+                      <span class="cell-sub mono"
                         >{{ "ob.protocol" | t }}: {{ o["protocol"] }}</span
                       >
                     }

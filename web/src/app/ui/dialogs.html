@@ -1,5 +1,9 @@
 @for (m of s.modals; track m; let mi = $index; let last = $last) {
-<div class="backdrop" (mousedown)="last && closeModal()">
+<div
+  class="backdrop"
+  animate.leave="leaving"
+  (mousedown)="last && closeModal()"
+>
   <form
     #dialog
     class="dialog"
@@ -254,7 +258,11 @@
   </form>
 </div>
 } @if (s.confirm; as c) {
-<div class="backdrop confirm-back" (mousedown)="closeConfirm()">
+<div
+  class="backdrop confirm-back"
+  animate.leave="leaving"
+  (mousedown)="closeConfirm()"
+>
   <div
     #confirmDialog
     class="dialog small"

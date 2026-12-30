@@ -321,7 +321,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         inset: 0;
         z-index: 60;
         background: var(--scrim);
-        animation: fade 160ms var(--ease-natural);
+        animation: fade 200ms ease;
       }
       .drawer {
         position: fixed;
@@ -336,7 +336,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         background: var(--card);
         border-left: 1px solid var(--hair);
         box-shadow: -18px 0 40px -12px rgb(17 17 16 / 0.22);
-        animation: slide 240ms var(--ease-natural);
+        animation: slide 240ms var(--ease-drawer);
       }
       .drawer:focus {
         outline: none;
@@ -448,6 +448,7 @@ type Tab = "obligations" | "tasks" | "fees" | "documents" | "validity";
         font-weight: 500;
       }
       .line small {
+        font-family: var(--font-mono);
         color: var(--muted);
         font-size: 12px;
         font-weight: 400;

@@ -1,7 +1,7 @@
 import type { Key } from "./pt";
 
 export const en: Record<Key, string> = {
-  "meta.title": "Lelko — accounting firm software",
+  "meta.title": "Razio — accounting firm software",
 
   "nav.main": "Main navigation",
   "nav.more": "More",
@@ -482,20 +482,6 @@ export const en: Record<Key, string> = {
     "The same logic the system uses builds each regime's calendar. Browse the periods and stamp a delivery.",
   "land.proofCount": "delivered",
   "land.proofNote": "Simulation with the real catalog; nothing is saved.",
-  "land.journeyKicker": "Journey",
-  "land.journeyTitle": "From registration to receipt, on the same sheet.",
-  "land.step.client.t": "Register the client",
-  "land.step.client.b":
-    "Logo, regime and CNPJ. The client already shows in obligations, documents, fees and validity.",
-  "land.step.generate.t": "Generate the period",
-  "land.step.generate.b":
-    "One click creates each active client's obligations, with the regime's due dates.",
-  "land.step.deliver.t": "Deliver with protocol",
-  "land.step.deliver.b":
-    "Delivery carries the receipt number. Rescheduled, waived or canceled items stay on record.",
-  "land.step.bill.t": "Bill and issue a receipt",
-  "land.step.bill.b":
-    "Monthly contract, partial payment and a receipt to print or download.",
   "land.coverKicker": "Coverage",
   "land.coverTitle": "Everything that revolves around the period.",
   "land.cover.obligations.t": "Obligations and deadlines",
@@ -518,8 +504,7 @@ export const en: Record<Key, string> = {
   "land.plansTitle": "Priced by portfolio size.",
   "land.planClients": "Up to {n} clients",
   "land.planUsers": "Up to {n} users",
-  "land.closeTitle": "The next period can already close with a stamp.",
-  "land.footer": "Lelko · accounting by period",
+  "land.footer": "Razio · accounting by period",
   "common.retry": "Try again",
   "common.moreDetails": "More details",
   "common.all": "All",

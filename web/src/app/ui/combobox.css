@@ -47,12 +47,13 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-pop);
   padding: 4px;
-  animation: comboIn 150ms var(--ease-natural);
+  animation: comboIn 180ms var(--ease-out);
+  transform-origin: top;
 }
 @keyframes comboIn {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-4px) scale(0.97);
   }
 }
 .combo-search {
@@ -90,6 +91,9 @@
   background: var(--accent-soft);
   color: var(--accent-press);
   font-weight: 600;
+}
+.popover[data-side="top"] {
+  transform-origin: bottom;
 }
 .none {
   margin: 8px 10px;

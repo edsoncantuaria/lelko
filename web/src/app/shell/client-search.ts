@@ -44,7 +44,7 @@ import type { Row } from "../core/types";
               <app-avatar [src]="c['logo']" [name]="c['name']" [size]="26" />
               <span>
                 <strong>{{ c["name"] }}</strong>
-                <small>{{ doc(c) }}</small>
+                <small class="mono">{{ doc(c) }}</small>
               </span>
             </button>
           </li>
@@ -108,7 +108,8 @@ import type { Row } from "../core/types";
         box-shadow: var(--shadow-pop);
         max-height: 320px;
         overflow-y: auto;
-        animation: searchIn 140ms var(--ease-natural);
+        animation: searchIn 180ms var(--ease-out);
+        transform-origin: top;
       }
       .results button {
         display: flex;
@@ -149,7 +150,7 @@ import type { Row } from "../core/types";
       @keyframes searchIn {
         from {
           opacity: 0;
-          transform: translateY(-4px);
+          transform: translateY(-4px) scale(0.97);
         }
       }
     `,

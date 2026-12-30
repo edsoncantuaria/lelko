@@ -205,7 +205,7 @@ export function createApp(deps: AppDeps) {
     );
     await sendMail(
       input.email.toLowerCase(),
-      "Recuperar senha no Lelko",
+      "Recuperar senha no Razio",
       `Você pediu para recuperar sua senha.\n\nAbra ${paymentEnv.appUrl}/?reset=${reset} em até 1 hora e escolha uma nova senha.\nSe não foi você, ignore este e-mail.`,
     );
     return c.json({ ok: true });

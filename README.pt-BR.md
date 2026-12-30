@@ -1,10 +1,10 @@
-# Lelko
+# Razio
 
 Escritório de contabilidade por competência: clientes por regime tributário, obrigações e vencimentos, documentos, tarefas, honorários com recibo, certidões e certificados digitais.
 
 [English](README.md) · **[Português](README.pt-BR.md)** · [Español](README.es.md)
 
-<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Lelko"></p>
+<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Razio"></p>
 
 ![Landing](capturas/landing-1440.png)
 ![Prova por regime](capturas/landing-prova-1440.png)
@@ -39,7 +39,7 @@ Escritório de contabilidade por competência: clientes por regime tributário, 
 - Não transmite obrigações a sistemas do governo: gera a lista mensal a partir do catálogo de regimes e acompanha vencimento, protocolo de entrega, dispensa e cancelamento.
 - Não guarda arquivo nem senha de certificado: só metadados e validade, com alerta nos últimos 30 dias.
 - Sem SMTP ou provedor de pagamento configurado, a operação responde com erro claro; não existe modo de mentira.
-- Pix, Stripe e Mercado Pago são usados na cobrança do plano do Lelko; os honorários dos clientes são registrados no app como recebimento parcial e emitem recibo.
+- Pix, Stripe e Mercado Pago são usados na cobrança do plano do Razio; os honorários dos clientes são registrados no app como recebimento parcial e emitem recibo.
 
 ## Tecnologia
 
@@ -51,7 +51,7 @@ Angular 20 · Hono · TypeScript · node:sqlite · Zod · Nodemailer · Lucide A
 
 ## Identidade
 
-Neutros frios claros e superfícies brancas com texto grafite; esmeralda `#0E7A5F` só na ação primária, no item ativo e no carimbo; Plus Jakarta Sans nos títulos e na interface, JetBrains Mono em rótulos e metadados; ícones Lucide, com um check sobre a base de um carimbo em quadrado esmeralda como marca.
+Neutros frios claros e superfícies brancas com texto grafite; esmeralda `#0E7A5F` só na ação primária, no item ativo e no carimbo; Manrope nos títulos e na interface, JetBrains Mono em rótulos e metadados; ícones Lucide, com um check sobre a base de um carimbo em quadrado esmeralda como marca.
 
 ## Como rodar
 

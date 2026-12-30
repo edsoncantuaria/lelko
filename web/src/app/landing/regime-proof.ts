@@ -124,8 +124,7 @@ import { Shuffle } from "../ui/shuffle";
       .step strong {
         min-width: 150px;
         text-align: center;
-
-        font-weight: 600;
+        font: 600 13px var(--font-mono);
       }
       .cap::first-letter {
         text-transform: uppercase;
@@ -188,8 +187,8 @@ import { Shuffle } from "../ui/shuffle";
         font: 700 11px/1.2 var(--font-mono);
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        transform: rotate(-4deg);
-        animation: settle 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+        transform: rotate(-3deg);
+        animation: settle 220ms var(--ease-out) both;
       }
       .foot {
         display: flex;
@@ -201,6 +200,7 @@ import { Shuffle } from "../ui/shuffle";
         border-top: 1px solid var(--hair);
       }
       .foot strong {
+        font-family: var(--font-mono);
         font-size: 22px;
         font-weight: 600;
         line-height: 1;
@@ -208,11 +208,11 @@ import { Shuffle } from "../ui/shuffle";
       }
       @keyframes settle {
         from {
-          transform: rotate(-14deg) scale(1.9);
+          transform: scale(1.06) rotate(-3deg);
           opacity: 0;
         }
         to {
-          transform: rotate(-4deg) scale(1);
+          transform: scale(1) rotate(-3deg);
           opacity: 1;
         }
       }

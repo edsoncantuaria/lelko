@@ -38,6 +38,7 @@
   color: var(--muted);
 }
 :host-context(.competence) .date-btn {
+  font-family: var(--font-mono);
   justify-content: center;
   gap: 6px;
   min-height: 34px;
@@ -59,12 +60,16 @@
   max-width: calc(100vw - 16px);
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
-  animation: dateIn 150ms var(--ease-natural);
+  animation: dateIn 180ms var(--ease-out);
+  transform-origin: top;
   padding: 10px;
   background: var(--card);
   border: 1px solid var(--hair-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-pop);
+}
+.popover[data-side="top"] {
+  transform-origin: bottom;
 }
 .head {
   display: flex;
@@ -154,6 +159,6 @@
 @keyframes dateIn {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-4px) scale(0.97);
   }
 }

@@ -35,3 +35,17 @@
 :host(.tone-off) {
   color: var(--muted);
 }
+:host(.stamped) {
+  border: 1.5px solid currentColor;
+  font: 700 11px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  animation: stamp 220ms var(--ease-out);
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.06) rotate(-3deg);
+  }
+}

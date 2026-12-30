@@ -68,9 +68,6 @@ for (const area of [
 ])
   for (const part of ["t", "b"])
     (FAMILIES[`land.cover.${area}`] ??= []).push(part);
-for (const step of ["client", "generate", "deliver", "bill"])
-  for (const part of ["t", "b"])
-    (FAMILIES[`land.step.${step}`] ??= []).push(part);
 
 describe("idiomas internos", () => {
   const pt = Object.keys(STRINGS.pt);

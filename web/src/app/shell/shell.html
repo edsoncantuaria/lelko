@@ -1,8 +1,8 @@
 <div class="shell" [class.rail]="collapsed">
-  <aside class="side" id="side" aria-label="Lelko">
+  <aside class="side" id="side" aria-label="Razio">
     <a class="brand" href="#/mesa" (click)="s.go('mesa')">
       <app-mark [size]="30" />
-      <span>Lelko</span>
+      <span>Razio</span>
     </a>
 
     <div
@@ -38,6 +38,7 @@
     <app-client-search />
 
     <nav class="groups">
+      <i #marker class="marker" aria-hidden="true"></i>
       @for (g of nav; track g.label) {
       <div class="group">
         <h2>{{ g.label | t }}</h2>

@@ -108,6 +108,7 @@ const SIDE_KEY = "lelko.side";
 export class Shell implements OnDestroy {
   s = inject(Store);
   @ViewChild("sheet") sheet?: ElementRef<HTMLElement>;
+  @ViewChild("marker") marker?: ElementRef<HTMLElement>;
   @ViewChild("moreBtn") moreBtn?: ElementRef<HTMLButtonElement>;
   private moreLocked = false;
   ngDoCheck() {
@@ -121,6 +122,14 @@ export class Shell implements OnDestroy {
       this.moreLocked = false;
       unlockScroll();
     }
+  }
+  /** O filete esquerdo desliza até o item ativo (só transform/opacity). */
+  ngAfterViewChecked() {
+    const marker = this.marker?.nativeElement;
+    if (!marker) return;
+    const on = marker.parentElement?.querySelector<HTMLElement>(".item.on");
+    marker.style.opacity = on ? "1" : "0";
+    if (on) marker.style.transform = `translateY(${on.offsetTop}px)`;
   }
   ngOnDestroy() {
     if (this.moreLocked) unlockScroll();

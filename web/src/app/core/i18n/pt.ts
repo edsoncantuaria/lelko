@@ -1,5 +1,5 @@
 export const pt = {
-  "meta.title": "Lelko — escritório de contabilidade",
+  "meta.title": "Razio — escritório de contabilidade",
 
   "nav.main": "Navegação principal",
   "nav.more": "Mais",
@@ -479,20 +479,6 @@ export const pt = {
     "A mesma lógica do sistema monta o calendário de cada regime. Navegue pelas competências e carimbe uma entrega.",
   "land.proofCount": "entregues",
   "land.proofNote": "Simulação com o catálogo real; nada é gravado.",
-  "land.journeyKicker": "Jornada",
-  "land.journeyTitle": "Do cadastro ao recibo, na mesma folha.",
-  "land.step.client.t": "Cadastrar o cliente",
-  "land.step.client.b":
-    "Logo, regime e CNPJ. O cliente já aparece em obrigações, documentos, honorários e validades.",
-  "land.step.generate.t": "Gerar a competência",
-  "land.step.generate.b":
-    "Um clique cria as obrigações de cada cliente ativo, com o vencimento do regime.",
-  "land.step.deliver.t": "Entregar com protocolo",
-  "land.step.deliver.b":
-    "A entrega leva o número do recibo. Prazo remarcado, dispensa ou cancelamento ficam registrados.",
-  "land.step.bill.t": "Cobrar e dar recibo",
-  "land.step.bill.b":
-    "Contrato mensal, recebimento parcial e recibo para imprimir ou baixar.",
   "land.coverKicker": "Cobertura",
   "land.coverTitle": "Tudo o que gira em torno da competência.",
   "land.cover.obligations.t": "Obrigações e vencimentos",
@@ -516,8 +502,7 @@ export const pt = {
   "land.plansTitle": "Preço por tamanho da carteira.",
   "land.planClients": "Até {n} clientes",
   "land.planUsers": "Até {n} usuários",
-  "land.closeTitle": "A próxima competência já pode fechar com carimbo.",
-  "land.footer": "Lelko · contabilidade por competência",
+  "land.footer": "Razio · contabilidade por competência",
   "common.retry": "Tentar de novo",
   "common.moreDetails": "Mais detalhes",
   "common.all": "Todos",

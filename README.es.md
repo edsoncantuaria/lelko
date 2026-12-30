@@ -1,10 +1,10 @@
-# Lelko
+# Razio
 
 Software para despachos contables organizado por período: clientes por régimen tributario, obligaciones y vencimientos, documentos, tareas, honorarios con recibo, certificaciones y certificados digitales.
 
 [English](README.md) · [Português](README.pt-BR.md) · **[Español](README.es.md)**
 
-<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Lelko"></p>
+<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Razio"></p>
 
 ![Landing](capturas/landing-1440.png)
 ![Prueba por régimen](capturas/landing-prova-1440.png)
@@ -39,7 +39,7 @@ Software para despachos contables organizado por período: clientes por régimen
 - No envía obligaciones a sistemas del gobierno: genera la lista mensual a partir del catálogo de regímenes y controla vencimiento, protocolo de entrega, dispensa y cancelación.
 - No guarda archivo ni contraseña de certificado: solo metadatos y vigencia, con aviso en los últimos 30 días.
 - Sin SMTP ni proveedor de pago configurado, la operación responde con un error claro; no existe modo simulado.
-- Pix, Stripe y Mercado Pago se usan para el cobro del plan de Lelko; los honorarios de los clientes se registran en la app como cobro parcial y emiten recibo.
+- Pix, Stripe y Mercado Pago se usan para el cobro del plan de Razio; los honorarios de los clientes se registran en la app como cobro parcial y emiten recibo.
 
 ## Tecnología
 
@@ -51,7 +51,7 @@ Angular 20 · Hono · TypeScript · node:sqlite · Zod · Nodemailer · Lucide A
 
 ## Identidad
 
-Neutros fríos claros y superficies blancas con texto grafito; esmeralda `#0E7A5F` solo en la acción principal, el elemento activo y el sello; Plus Jakarta Sans en títulos e interfaz, JetBrains Mono en etiquetas y metadatos; iconos Lucide, con un check sobre la base de un sello en un cuadrado esmeralda como marca.
+Neutros fríos claros y superficies blancas con texto grafito; esmeralda `#0E7A5F` solo en la acción principal, el elemento activo y el sello; Manrope en títulos e interfaz, JetBrains Mono en etiquetas y metadatos; iconos Lucide, con un check sobre la base de un sello en un cuadrado esmeralda como marca.
 
 ## Cómo ejecutar
 

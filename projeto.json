@@ -1,11 +1,11 @@
 {
-  "nome": "Lelko",
+  "nome": "Razio",
   "slug": "lelko",
   "descricao": "Escritório de contabilidade por competência: clientes por regime, obrigações e vencimentos, documentos, tarefas, honorários com recibo, certidões e certificados digitais.",
   "renomeado_de": "Brivra (reprovado: homônimo B2B e pronúncia áspera; Lelko aprovado na revisão de nomes)",
   "fingerprint": {
-    "layout": "Landing: topbar flutuante, hero claro alinhado à esquerda com faixa de seis fichas de competência (carimbo assenta nas fechadas), prova interativa por regime em mesa de obrigações, jornada numerada em linhas ao lado do título, cobertura em fichas de fio fino, três planos e fecho em grafite; app: sidebar branca 236px com seletor de competência, busca por cliente/CNPJ e grupos Operação/Carteira/Financeiro com contadores, tabela larga à direita e ficha do cliente em gaveta",
-    "tipografia": "Plus Jakarta Sans Variable (títulos 600/700 e interface) + JetBrains Mono Variable (rótulos, metadados e numeração)",
+    "layout": "Landing: topbar flutuante, hero claro alinhado à esquerda com faixa de seis fichas de competência (carimbo assenta nas fechadas), prova interativa por regime em mesa de obrigações, cobertura em fichas de fio fino, três planos e rodapé de fio; app: sidebar branca 236px com seletor de competência, busca por cliente/CNPJ e grupos Operação/Carteira/Financeiro com contadores, tabela larga à direita e ficha do cliente em gaveta",
+    "tipografia": "Manrope Variable (títulos 600/700 e interface) + JetBrains Mono Variable (rótulos, metadados e numeração)",
     "cor": "neutro frio claro #F6F7F6 e branco, grafite #111614, esmeralda #0E7A5F contido em ação primária/item ativo/carimbo, realce #E6F3EE, fio rgb(17 22 20 / 0.10)",
     "forma": "selo quadrado esmeralda com check sobre a base do carimbo, raio 3 a 4, fios de 1px, sombra contida, tabelas densas, etiquetas mono, carimbo girado como marca de entrega",
     "navegacao": "sidebar branca à esquerda com competência no topo e contadores por grupo no desktop; barra inferior com 4 destinos + Mais no celular",
@@ -18,7 +18,8 @@
     "Mirton": "difere em layout, tipografia (Montserrat+PublicSans), cor (terracota), forma (MapPinHouse), navegacao (masthead breadcrumb), movimento (SplitFlapText/ScrollVelocity): 6/6",
     "Brivra (anterior)": "difere em tipografia, cor, forma, navegacao (topbar oliva -> sidebar), movimento: 5/6 (layout da landing também mudou)",
     "Nulva": "compartilha a família de verde (lá é campo de fundo; aqui é só acento sobre neutro) e o mono JetBrains; difere em layout, tipografia principal, forma, navegacao e uso da cor: 5/6",
-    "Mevra": "compartilha Plus Jakarta Sans; difere em layout, cor, forma, navegacao e movimento: 5/6",
+    "Mevra": "difere em layout, tipografia, cor, forma, navegacao e movimento: 6/6",
+    "Bipra": "compartilha Manrope e o mono JetBrains; difere em layout, cor, forma, navegacao e movimento: 5/6",
     "RotaNow": "compartilha o acento esmeralda e o mono JetBrains; difere em layout, tipografia principal, forma, navegacao e movimento: 5/6"
   },
   "referencias": [
@@ -48,7 +49,7 @@
     "#F0F2F1 superfície sutil"
   ],
   "fontes": [
-    "Plus Jakarta Sans Variable",
+    "Manrope Variable",
     "JetBrains Mono Variable"
   ],
   "icone": "selo quadrado esmeralda com check branco sobre a base de um carimbo; favicon, landing, login, sistema e README"

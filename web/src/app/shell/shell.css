@@ -70,8 +70,6 @@
   flex-direction: column;
   gap: 14px;
   flex: 1;
-}
-.group {
   position: relative;
 }
 .group h2 {
@@ -111,15 +109,17 @@
 .item.on app-icon {
   color: var(--accent);
 }
-.item.on::before {
-  content: "";
+.marker {
   position: absolute;
-  left: -12px;
   top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
+  left: -12px;
+  width: 2px;
+  height: 22px;
   background: var(--accent);
+  opacity: 0;
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 140ms ease;
 }
 .item span {
   flex: 1;
@@ -279,9 +279,6 @@
 
 /* rail (desktop): sidebar recolhida para ícones; mobile (<900px) fica intocado */
 @media (min-width: 900px) {
-  .shell {
-    transition: grid-template-columns 200ms var(--ease);
-  }
   .shell.rail {
     grid-template-columns: 64px 1fr;
   }
@@ -417,7 +414,7 @@
     bottom: 0;
     max-height: calc(100dvh - 48px);
     overflow-y: auto;
-    animation: up 220ms var(--ease-natural);
+    animation: up 240ms var(--ease-drawer);
     padding: 12px 12px calc(68px + env(safe-area-inset-bottom));
     background: var(--card);
     border-radius: 10px 10px 0 0;
@@ -426,9 +423,6 @@
   .sheet .item {
     min-height: 44px;
     font-size: 15px;
-  }
-  .sheet .item.on::before {
-    display: none;
   }
   .sheet-foot {
     display: flex;

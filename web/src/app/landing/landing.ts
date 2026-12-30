@@ -29,7 +29,7 @@ const SECTIONS = [
   "report",
 ] as const;
 
-/** Landing: hero, faixa de folhas de competência, prova por regime, jornada e planos. */
+/** Landing: hero, faixa de folhas de competência, prova por regime, cobertura e planos. */
 @Component({
   selector: "app-landing",
   standalone: true,
@@ -41,7 +41,6 @@ export class Landing implements OnInit {
   s = inject(Store);
   plans: Plan[] = [];
   sections = SECTIONS;
-  steps = ["client", "generate", "deliver", "bill"] as const;
   armed = false;
   stripRegime = "simples";
 

@@ -1,10 +1,10 @@
-# Lelko
+# Razio
 
 Accounting-firm software organized by period: clients by tax regime, obligations and deadlines, documents, tasks, fees with receipts, clearances and digital certificates.
 
 [Português](README.pt-BR.md) · [Español](README.es.md) · [English](README.md)
 
-<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Lelko"></p>
+<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Razio"></p>
 
 ![Landing](capturas/landing-1440.png)
 ![Prova por regime](capturas/landing-prova-1440.png)
@@ -26,7 +26,7 @@ Accounting-firm software organized by period: clients by tax regime, obligations
 
 ## Identity
 
-Cool light neutrals and white surfaces with graphite text; emerald `#0E7A5F` only on the primary action, the active item and the stamp; Plus Jakarta Sans for headings and interface, JetBrains Mono for labels and metadata; Lucide icons, with a check over a stamp base on an emerald square as the mark.
+Cool light neutrals and white surfaces with graphite text; emerald `#0E7A5F` only on the primary action, the active item and the stamp; Manrope for headings and interface, JetBrains Mono for labels and metadata; Lucide icons, with a check over a stamp base on an emerald square as the mark.
 
 ## Running
 

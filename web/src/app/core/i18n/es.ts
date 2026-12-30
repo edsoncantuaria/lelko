@@ -1,7 +1,7 @@
 import type { Key } from "./pt";
 
 export const es: Record<Key, string> = {
-  "meta.title": "Lelko — software para despachos contables",
+  "meta.title": "Razio — software para despachos contables",
 
   "nav.main": "Navegación principal",
   "nav.more": "Más",
@@ -481,20 +481,6 @@ export const es: Record<Key, string> = {
     "La misma lógica del sistema arma el calendario de cada régimen. Recorra los períodos y selle una entrega.",
   "land.proofCount": "entregadas",
   "land.proofNote": "Simulación con el catálogo real; nada se guarda.",
-  "land.journeyKicker": "Recorrido",
-  "land.journeyTitle": "Del registro al recibo, en la misma hoja.",
-  "land.step.client.t": "Registrar el cliente",
-  "land.step.client.b":
-    "Logo, régimen y CNPJ. El cliente ya aparece en obligaciones, documentos, honorarios y vigencias.",
-  "land.step.generate.t": "Generar el período",
-  "land.step.generate.b":
-    "Un clic crea las obligaciones de cada cliente activo, con el vencimiento del régimen.",
-  "land.step.deliver.t": "Entregar con protocolo",
-  "land.step.deliver.b":
-    "La entrega lleva el número del recibo. Plazo reprogramado, dispensa o cancelación quedan registrados.",
-  "land.step.bill.t": "Cobrar y dar recibo",
-  "land.step.bill.b":
-    "Contrato mensual, cobro parcial y recibo para imprimir o descargar.",
   "land.coverKicker": "Cobertura",
   "land.coverTitle": "Todo lo que gira en torno al período.",
   "land.cover.obligations.t": "Obligaciones y vencimientos",
@@ -518,8 +504,7 @@ export const es: Record<Key, string> = {
   "land.plansTitle": "Precio según el tamaño de la cartera.",
   "land.planClients": "Hasta {n} clientes",
   "land.planUsers": "Hasta {n} usuarios",
-  "land.closeTitle": "El próximo período ya puede cerrar con sello.",
-  "land.footer": "Lelko · contabilidad por período",
+  "land.footer": "Razio · contabilidad por período",
   "common.retry": "Reintentar",
   "common.moreDetails": "Más detalles",
   "common.all": "Todos",

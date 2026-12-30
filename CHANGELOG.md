@@ -2,6 +2,8 @@
 
 ## Não lançada
 
+- Marca renomeada para Razio; Manrope no lugar de Plus Jakarta Sans; curvas e durações de animação padronizadas (modal com saída, filete ativo deslizante, carimbo de entrega).
+- Landing: topbar colada no topo com desfoque; seções de jornada e de fecho removidas.
 - Repaginada visual de landing, acesso, sistema e recibo: neutros claros com esmeralda e grafite, Plus Jakarta Sans + JetBrains Mono, marca e favicon novos; contraste AA; ajustes de alinhamento no celular e na gaveta.
 - Auditoria de UX e produto: animações em GPU com curva natural e reduced-motion, modais empilhados com foco/Esc por camada, abas acessíveis em Honorários/Relatório/Conta e gaveta do cliente, rolagem única por área.
 - Máscaras e validação BR (telefone, CPF/CNPJ com dígito verificador, reais, percentual e datas), CTA de cadastro em seleção vazia, toast único com níveis, falha de rede sem deslogar.

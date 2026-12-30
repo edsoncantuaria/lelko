@@ -447,7 +447,7 @@ export function registerHonorarios(app: Hono, ctx: Context) {
       ? `Vencimentos até ${todaySP(limit)}:\n\n${lines.join("\n")}\n`
       : "Sem vencimento aberto nos próximos 7 dias.\n";
     for (const user of users)
-      await sendMail(user.email, "Vencimentos no Lelko", text);
+      await sendMail(user.email, "Vencimentos no Razio", text);
     return c.json({ sent: users.length, obligations: rows.length });
   });
 
@@ -494,7 +494,7 @@ export function registerHonorarios(app: Hono, ctx: Context) {
         firmName: me.firmName,
         purpose: "plan",
         refId: plan.key,
-        title: `Lelko — plano ${plan.name}`,
+        title: `Razio — plano ${plan.name}`,
         provider: input.provider,
         amountCents: input.amountCents,
         installments: input.installments,

@@ -1,6 +1,6 @@
 <header class="site-bar">
-  <a class="brand" href="/" aria-label="Lelko"
-    ><app-mark [size]="30" /><span>Lelko</span></a
+  <a class="brand" href="/" aria-label="Razio"
+    ><app-mark [size]="30" /><span>Razio</span></a
   >
   <nav class="anchors" [attr.aria-label]="'nav.main' | t">
     <button type="button" (click)="scrollTo('prova')">
@@ -76,24 +76,6 @@
     <app-regime-proof />
   </section>
 
-  <section class="section journey" appReveal>
-    <div class="head">
-      <p class="kicker">{{ "land.journeyKicker" | t }}</p>
-      <h2>{{ "land.journeyTitle" | t }}</h2>
-    </div>
-    <ol>
-      @for (st of steps; track st; let i = $index) {
-      <li appReveal>
-        <span class="n">{{ i + 1 }}</span>
-        <div>
-          <h3>{{ "land.step." + st + ".t" | t }}</h3>
-          <p>{{ "land.step." + st + ".b" | t }}</p>
-        </div>
-      </li>
-      }
-    </ol>
-  </section>
-
   <section id="cobertura" class="section" appReveal>
     <div class="head">
       <p class="kicker">{{ "land.coverKicker" | t }}</p>
@@ -133,17 +115,10 @@
     </div>
   </section>
   }
-
-  <section class="closing on-dark" appReveal>
-    <h2>{{ "land.closeTitle" | t }}</h2>
-    <button type="button" class="btn btn-primary btn-lg" (click)="start()">
-      {{ "land.cta" | t }}
-    </button>
-  </section>
 </main>
 
 <footer class="foot">
-  <a class="brand" href="/"><app-mark [size]="24" /><span>Lelko</span></a>
+  <a class="brand" href="/"><app-mark [size]="24" /><span>Razio</span></a>
   <span class="muted">{{ "land.footer" | t }}</span>
   <app-lang />
 </footer>

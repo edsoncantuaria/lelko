@@ -1,10 +1,10 @@
-# Lelko
+# Razio
 
 Accounting-firm software organized by period: clients by tax regime, obligations and deadlines, documents, tasks, fees with receipts, clearances and digital certificates.
 
 **[English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md)**
 
-<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Lelko"></p>
+<p align="center"><img src="docs/assets/logo.svg" width="72" alt="Razio"></p>
 
 ![Landing](capturas/landing-1440.png)
 ![Regime proof](capturas/landing-prova-1440.png)
@@ -39,7 +39,7 @@ Accounting-firm software organized by period: clients by tax regime, obligations
 - It does not file obligations with government systems: it generates the monthly list from the regime catalogue and tracks due date, delivery protocol, waiver and cancellation.
 - It does not store certificate files or passwords: only certificate metadata and expiry date, with an alert in the last 30 days.
 - Without SMTP or a payment provider configured, the operation answers with a clear error; there is no fake mode.
-- Pix, Stripe and Mercado Pago are used for the Lelko plan billing; client fee collections are registered in the app as partial payments and issue a receipt.
+- Pix, Stripe and Mercado Pago are used for the Razio plan billing; client fee collections are registered in the app as partial payments and issue a receipt.
 
 ## Stack
 
@@ -51,7 +51,7 @@ Angular 20 · Hono · TypeScript · node:sqlite · Zod · Nodemailer · Lucide A
 
 ## Identity
 
-Cool light neutrals and white surfaces with graphite text; emerald `#0E7A5F` only on the primary action, the active item and the stamp; Plus Jakarta Sans for headings and interface, JetBrains Mono for labels and metadata; Lucide icons, with a check over a stamp base on an emerald square as the mark.
+Cool light neutrals and white surfaces with graphite text; emerald `#0E7A5F` only on the primary action, the active item and the stamp; Manrope for headings and interface, JetBrains Mono for labels and metadata; Lucide icons, with a check over a stamp base on an emerald square as the mark.
 
 ## Running locally
 

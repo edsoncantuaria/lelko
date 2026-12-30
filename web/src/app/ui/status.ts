@@ -10,7 +10,10 @@ import { Store } from "../core/store";
   imports: [Icon],
   template: `<app-icon [name]="info.icon" [size]="14" stroke="2" />{{ text }}`,
   styleUrl: "./status.css",
-  host: { "[class]": "'tone-' + info.tone" },
+  host: {
+    "[class]": "'tone-' + info.tone",
+    "[class.stamped]": "info.label.startsWith('st.delivered')",
+  },
 })
 export class Status {
   private store = inject(Store);
