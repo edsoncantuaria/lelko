@@ -294,6 +294,32 @@ describe("API", () => {
     expect(forgot.status).toBe(503);
   });
 
+  it.each([
+    ["sk_test_ficticia", true],
+    ["sk_live_ficticia", false],
+    ["", false],
+  ])("billing com chave Stripe %j: modo teste = %s", async (key, expected) => {
+    const app = makeApp({
+      db: new Db(":memory:"),
+      paymentEnv: {
+        pixKey: "",
+        pixCity: "SAO PAULO",
+        stripeKey: key,
+        stripeWebhookSecret: "",
+        mercadoPagoToken: "",
+        mercadoPagoWebhookSecret: "",
+        appUrl: "http://localhost:4173",
+      },
+    });
+    const cookie = await register(app);
+    const res = await app.request("/api/billing", {
+      headers: { Cookie: cookie },
+    });
+    const text = await res.text();
+    expect(JSON.parse(text).stripeModoTeste).toBe(expected);
+    expect(text).not.toContain("sk_");
+  });
+
   it("cobra o preço oficial do plano e ignora o valor do cliente", async () => {
     const db = new Db(":memory:");
     const app = makeApp({

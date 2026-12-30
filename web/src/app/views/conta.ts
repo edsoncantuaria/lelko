@@ -238,6 +238,15 @@ type Tab = Store["accountTab"];
                       <td>
                         @if (c["status"] !== "pending") {
                           —
+                        } @else if (simulates(c)) {
+                          <button
+                            type="button"
+                            class="link-btn sim-link"
+                            aria-haspopup="dialog"
+                            (click)="openSimulation(c)"
+                          >
+                            {{ "acc.openCheckout" | t }}
+                          </button>
                         } @else if (c["checkoutUrl"]) {
                           <a
                             [href]="c['checkoutUrl']"
@@ -372,6 +381,11 @@ type Tab = Store["accountTab"];
         font-size: 12.5px;
         font-weight: 600;
       }
+      .sim-link {
+        color: var(--accent-hover);
+        font-weight: inherit;
+        text-decoration: underline;
+      }
       code {
         font-size: 12px;
         word-break: break-all;
@@ -435,6 +449,25 @@ export class ContaView extends ViewBase implements OnInit {
   charge() {
     this.ensureDefaults();
     void createBillingCharge(this.s, this.form);
+  }
+  simulates(charge: Row) {
+    return (
+      !!this.s.billing?.stripeModoTeste &&
+      charge["provider"] === "stripe" &&
+      !!charge["checkoutUrl"]
+    );
+  }
+  openSimulation(charge: Row) {
+    this.s.ask({
+      title: this.text("acc.sim.title"),
+      body: this.text("acc.sim.body"),
+      details: [this.text("acc.sim.approve"), this.text("acc.sim.decline")],
+      confirm: this.text("acc.sim.continue"),
+      // sem await antes do open: o navegador exige o gesto do clique
+      run: async () => {
+        window.open(String(charge["checkoutUrl"]), "_blank", "noopener");
+      },
+    });
   }
   copyPix(charge: Row) {
     void this.s.guard(async () => {

@@ -457,6 +457,7 @@ export function registerHonorarios(app: Hono, ctx: Context) {
     return c.json({
       plan: me.plan,
       plans: PLANS,
+      stripeModoTeste: paymentEnv.stripeKey.startsWith("sk_test_"),
       usage: {
         clients: db.get<{ n: number }>(
           "SELECT COUNT(*) AS n FROM clients WHERE firm_id=? AND active=1",

@@ -18,6 +18,7 @@ export interface Plan {
 export interface Billing {
   plan: string;
   plans: Plan[];
+  stripeModoTeste: boolean;
   usage: { clients: number; users: number };
   charges: Row[];
 }

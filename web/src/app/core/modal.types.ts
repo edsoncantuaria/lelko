@@ -63,6 +63,8 @@ export interface ConfirmSpec {
   title: string;
   body: string;
   confirm: string;
+  /** parágrafos extras abaixo do corpo; números de cartão saem em mono */
+  details?: string[];
   danger?: boolean;
   run: () => Promise<void>;
 }

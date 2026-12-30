@@ -422,6 +422,13 @@ export const es: Record<Key, string> = {
   "acc.chargeCreated": "Cobro generado.",
   "acc.link": "Pago",
   "acc.openCheckout": "Abrir pago",
+  "acc.sim.title": "Simular el pago",
+  "acc.sim.body":
+    "Este checkout usa Stripe en modo de prueba. No se cobra ningún importe real.",
+  "acc.sim.approve":
+    "Para aprobar, usa la tarjeta 4242 4242 4242 4242, cualquier vencimiento futuro y cualquier CVC.",
+  "acc.sim.decline": "Para rechazar, usa la tarjeta 4000 0000 0000 0002.",
+  "acc.sim.continue": "Continuar al checkout",
   "acc.limitReached": "Límite del plan alcanzado",
   "acc.copyPix": "Copiar Pix",
   "acc.pixCopied": "Código Pix copiado.",

@@ -275,7 +275,16 @@
     <header>
       <h2 id="cf-title">{{ c.title }}</h2>
     </header>
-    <p id="cf-body" class="intro">{{ c.body }}</p>
+    <div id="cf-body">
+      <p class="intro">{{ c.body }}</p>
+      @for (line of c.details; track line) {
+      <p class="intro">
+        @for (part of splitCards(line); track $index) {
+        <span [class.mono]="$odd">{{ part }}</span>
+        }
+      </p>
+      }
+    </div>
     <footer>
       <button type="button" class="btn btn-ghost" (click)="closeConfirm()">
         {{ "common.cancel" | t }}

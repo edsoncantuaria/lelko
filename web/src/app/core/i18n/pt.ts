@@ -420,6 +420,13 @@ export const pt = {
   "acc.chargeCreated": "Cobrança gerada.",
   "acc.link": "Pagamento",
   "acc.openCheckout": "Abrir pagamento",
+  "acc.sim.title": "Simular o pagamento",
+  "acc.sim.body":
+    "Este checkout usa a Stripe em modo de teste. Nenhum valor real é cobrado.",
+  "acc.sim.approve":
+    "Para aprovar, use o cartão 4242 4242 4242 4242, qualquer validade futura e qualquer CVC.",
+  "acc.sim.decline": "Para recusar, use o cartão 4000 0000 0000 0002.",
+  "acc.sim.continue": "Continuar para o checkout",
   "acc.limitReached": "Limite do plano atingido",
   "acc.copyPix": "Copiar Pix",
   "acc.pixCopied": "Código Pix copiado.",

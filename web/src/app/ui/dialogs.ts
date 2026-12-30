@@ -141,6 +141,10 @@ export class Dialogs implements OnDestroy {
     )?.focus();
   }
 
+  /** Índices ímpares são os números de cartão. */
+  splitCards(text: string) {
+    return text.split(/(\d{4}(?: \d{4}){3})/);
+  }
   primaryOf(m: ModalSpec) {
     return m.fields.filter((f) => !f.more);
   }
