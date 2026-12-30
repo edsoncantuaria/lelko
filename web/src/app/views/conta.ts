@@ -2,7 +2,6 @@ import { Component, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { createBillingCharge, openFirm, openUser } from "../actions/account";
 import { tabKeydown } from "../core/a11y";
-import { moneyInput, parseMoney } from "../core/format";
 import type { Store } from "../core/store";
 import { TPipe } from "../core/t.pipe";
 import type { Option, Row } from "../core/types";
@@ -187,14 +186,11 @@ type Tab = Store["accountTab"];
                 />
               </div>
               <div class="f">
-                <label for="ba">{{ "fee.amount" | t }}</label><input
+                <label for="ba">{{ "fee.amount" | t }}</label><output
                   id="ba"
                   class="input num"
-                  inputmode="decimal"
-                  [(ngModel)]="form.amount"
-                  name="amount"
-                  (blur)="formatAmount()"
-                />
+                  >{{ money(chosenPrice) }}</output
+                >
               </div>
               <div class="f">
                 <label for="bi">{{
@@ -397,7 +393,7 @@ export class ContaView extends ViewBase implements OnInit {
     this.s.accountTab = value;
   }
   tabs: Tab[] = ["firm", "team", "plan"];
-  form = { plan: "", provider: "pix", amount: "", installments: "1" };
+  form = { plan: "", provider: "pix", installments: "1" };
   ngOnInit() {
     this.ensureDefaults();
   }
@@ -431,12 +427,10 @@ export class ContaView extends ViewBase implements OnInit {
   }));
   pickPlan(key: string) {
     this.form.plan = key;
-    const plan = this.s.billing?.plans.find((p) => p.key === key);
-    if (plan) this.form.amount = moneyInput(plan.priceCents);
   }
-  formatAmount() {
-    if (this.form.amount)
-      this.form.amount = moneyInput(parseMoney(this.form.amount));
+  get chosenPrice() {
+    return this.s.billing?.plans.find((p) => p.key === this.form.plan)
+      ?.priceCents;
   }
   charge() {
     this.ensureDefaults();

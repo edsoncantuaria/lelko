@@ -2,6 +2,7 @@
 
 ## Não lançada
 
+- Segurança: o valor da cobrança de plano vem só do preço oficial no servidor e o plano só é liberado com cobrança no valor cheio.
 - Marca renomeada para Razio; Manrope no lugar de Plus Jakarta Sans; curvas e durações de animação padronizadas (modal com saída, filete ativo deslizante, carimbo de entrega).
 - Landing: topbar colada no topo com desfoque; seções de jornada e de fecho removidas.
 - Repaginada visual de landing, acesso, sistema e recibo: neutros claros com esmeralda e grafite, Plus Jakarta Sans + JetBrains Mono, marca e favicon novos; contraste AA; ajustes de alinhamento no celular e na gaveta.

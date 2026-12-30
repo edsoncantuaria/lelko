@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Db } from "./db.js";
-import { splitInstallments } from "./domain.js";
+import { PLANS, splitInstallments } from "./domain.js";
 import { HttpError, id, nowIso } from "./util.js";
 
 export interface PaymentEnv {
@@ -94,17 +94,11 @@ export async function createCharge(
     provider: string;
     amountCents: number;
     installments: number;
-    maxCents: number;
   },
   env: PaymentEnv,
   fetchFn: typeof fetch = fetch,
 ): Promise<ChargeRow> {
   splitInstallments(input.amountCents, input.installments);
-  if (input.amountCents > input.maxCents)
-    throw new HttpError(
-      400,
-      "Cobrança maior do que o valor do plano escolhido não é aceita.",
-    );
   const chargeId = id("chg");
   let checkoutUrl = "";
   let code = "";
@@ -219,8 +213,10 @@ export function markChargePaid(db: Db, chargeId: string) {
     purpose: string;
     refId: string;
     status: string;
+    amountCents: number;
   }>(
-    "SELECT firm_id AS firmId, purpose, ref_id AS refId, status FROM charges WHERE id = ?",
+    `SELECT firm_id AS firmId, purpose, ref_id AS refId, status,
+     amount_cents AS amountCents FROM charges WHERE id = ?`,
     chargeId,
   );
   if (!row || row.status === "paid") return;
@@ -230,7 +226,8 @@ export function markChargePaid(db: Db, chargeId: string) {
       nowIso(),
       chargeId,
     );
-    if (row.purpose === "plan")
+    const plan = PLANS.find((p) => p.key === row.refId);
+    if (row.purpose === "plan" && plan && row.amountCents >= plan.priceCents)
       db.run("UPDATE firms SET plan=? WHERE id=?", row.refId, row.firmId);
   });
 }

@@ -2,7 +2,7 @@ import type { Store } from "../core/store";
 import { api, downloadFile } from "../core/api";
 import { documentErrorKey, onlyDigits } from "../core/format";
 import type { Row } from "../core/types";
-import { commit, parseMoney, roleOptions, str } from "./shared";
+import { commit, roleOptions, str } from "./shared";
 
 const legacyDocument =
   (original: unknown) =>
@@ -139,14 +139,11 @@ export function createBillingCharge(
   form: {
     plan: string;
     provider: string;
-    amount: string;
     installments: string;
   },
 ) {
   return s.runOnce("billing.charge", async () => {
-    const amountCents = parseMoney(form.amount);
     if (!form.plan) throw new Error(s.t("form.required"));
-    if (amountCents < 100) throw new Error(s.t("form.minMoney"));
     const installments = Number(form.installments);
     if (
       !Number.isInteger(installments) ||
@@ -157,7 +154,6 @@ export function createBillingCharge(
     await api("/api/billing/charge", "POST", {
       plan: form.plan,
       provider: form.provider,
-      amountCents,
       installments,
     });
     await s.reload();

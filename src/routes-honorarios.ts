@@ -481,7 +481,6 @@ export function registerHonorarios(app: Hono, ctx: Context) {
       z.object({
         plan: z.string().min(1),
         provider: z.enum(["pix", "stripe", "mercadopago"]),
-        amountCents: money.min(100),
         installments: z.number().int().min(1).max(12).default(1),
       }),
     );
@@ -496,9 +495,8 @@ export function registerHonorarios(app: Hono, ctx: Context) {
         refId: plan.key,
         title: `Razio — plano ${plan.name}`,
         provider: input.provider,
-        amountCents: input.amountCents,
+        amountCents: plan.priceCents,
         installments: input.installments,
-        maxCents: plan.priceCents,
       },
       paymentEnv,
       deps.fetchFn ?? fetch,

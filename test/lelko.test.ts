@@ -294,6 +294,71 @@ describe("API", () => {
     expect(forgot.status).toBe(503);
   });
 
+  it("cobra o preço oficial do plano e ignora o valor do cliente", async () => {
+    const db = new Db(":memory:");
+    const app = makeApp({
+      db,
+      paymentEnv: {
+        pixKey: "pix@teste.example.com",
+        pixCity: "SAO PAULO",
+        stripeKey: "",
+        stripeWebhookSecret: "whsec_teste",
+        mercadoPagoToken: "",
+        mercadoPagoWebhookSecret: "",
+        appUrl: "http://localhost:4173",
+      },
+    });
+    const cookie = await register(app);
+    const res = await app.request(
+      "/api/billing/charge",
+      json(cookie, { plan: "rede", provider: "pix", amountCents: 100 }),
+    );
+    expect(res.status).toBe(201);
+    const { charge } = (await res.json()) as {
+      charge: { id: string; amountCents: number };
+    };
+    expect(charge.amountCents).toBe(59900);
+    const stored = () =>
+      db.get<{ amount: number }>(
+        "SELECT amount_cents AS amount FROM charges WHERE id = ?",
+        charge.id,
+      )!.amount;
+    expect(stored()).toBe(59900);
+
+    const confirm = async (eventId: string) => {
+      const payload = JSON.stringify({
+        id: eventId,
+        type: "checkout.session.completed",
+        data: { object: { metadata: { charge_id: charge.id } } },
+      });
+      const v1 = createHmac("sha256", "whsec_teste")
+        .update(`1.${payload}`)
+        .digest("hex");
+      const hook = await app.request("/api/webhooks/stripe", {
+        method: "POST",
+        headers: { "stripe-signature": `t=1,v1=${v1}` },
+        body: payload,
+      });
+      expect(hook.status).toBe(200);
+    };
+    const firmPlan = () =>
+      db.get<{ plan: string }>("SELECT plan FROM firms")!.plan;
+    const initialPlan = firmPlan();
+    expect(initialPlan).not.toBe("rede");
+
+    // cobrança antiga, criada abaixo do preço antes da correção
+    db.run("UPDATE charges SET amount_cents = 59899 WHERE id = ?", charge.id);
+    await confirm("evt_parcial");
+    expect(firmPlan()).toBe(initialPlan);
+
+    db.run(
+      "UPDATE charges SET amount_cents = 59900, status = 'pending' WHERE id = ?",
+      charge.id,
+    );
+    await confirm("evt_cheio");
+    expect(firmPlan()).toBe("rede");
+  });
+
   it("isola escritórios e exige sessão", async () => {
     const app = makeApp();
     const cookie = await register(app);
