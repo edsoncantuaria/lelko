@@ -329,7 +329,12 @@ describe("API", () => {
       const payload = JSON.stringify({
         id: eventId,
         type: "checkout.session.completed",
-        data: { object: { metadata: { charge_id: charge.id } } },
+        data: {
+          object: {
+            payment_status: "paid",
+            metadata: { charge_id: charge.id },
+          },
+        },
       });
       const v1 = createHmac("sha256", "whsec_teste")
         .update(`1.${payload}`)
@@ -357,6 +362,65 @@ describe("API", () => {
     );
     await confirm("evt_cheio");
     expect(firmPlan()).toBe("rede");
+  });
+
+  it.each([
+    ["checkout.session.completed", "unpaid", false],
+    ["checkout.session.completed", "paid", true],
+    ["checkout.session.async_payment_succeeded", "paid", true],
+  ])("webhook Stripe %s (%s): paga = %s", async (type, status, pays) => {
+    const db = new Db(":memory:");
+    const app = makeApp({
+      db,
+      paymentEnv: {
+        pixKey: "pix@teste.example.com",
+        pixCity: "SAO PAULO",
+        stripeKey: "",
+        stripeWebhookSecret: "whsec_teste",
+        mercadoPagoToken: "",
+        mercadoPagoWebhookSecret: "",
+        appUrl: "http://localhost:4173",
+      },
+    });
+    const cookie = await register(app);
+    const res = await app.request(
+      "/api/billing/charge",
+      json(cookie, { plan: "rede", provider: "pix" }),
+    );
+    const { charge } = (await res.json()) as { charge: { id: string } };
+    const send = async (id: string, type: string, payment_status: string) => {
+      const payload = JSON.stringify({
+        id,
+        type,
+        data: {
+          object: { payment_status, metadata: { charge_id: charge.id } },
+        },
+      });
+      const v1 = createHmac("sha256", "whsec_teste")
+        .update(`1.${payload}`)
+        .digest("hex");
+      const hook = await app.request("/api/webhooks/stripe", {
+        method: "POST",
+        headers: { "stripe-signature": `t=1,v1=${v1}` },
+        body: payload,
+      });
+      expect(hook.status).toBe(200);
+    };
+    const state = () => ({
+      status: db.get<{ status: string }>(
+        "SELECT status FROM charges WHERE id = ?",
+        charge.id,
+      )!.status,
+      plan: db.get<{ plan: string }>("SELECT plan FROM firms")!.plan,
+    });
+    const before = state();
+
+    // o "completed" pendente do boleto não pode bloquear a compensação depois
+    if (type.endsWith("async_payment_succeeded"))
+      await send("evt_pendente", "checkout.session.completed", "unpaid");
+    await send("evt_teste", type, status);
+
+    expect(state()).toEqual(pays ? { status: "paid", plan: "rede" } : before);
   });
 
   it("isola escritórios e exige sessão", async () => {

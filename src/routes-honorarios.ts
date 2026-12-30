@@ -517,13 +517,22 @@ export function registerHonorarios(app: Hono, ctx: Context) {
     const event = JSON.parse(payload) as {
       id: string;
       type: string;
-      data?: { object?: { metadata?: { charge_id?: string } } };
+      data?: {
+        object?: {
+          payment_status?: string;
+          metadata?: { charge_id?: string };
+        };
+      };
     };
     if (!recordWebhook(db, "stripe", event.id))
       return c.json({ ok: true, duplicate: true });
     const chargeId = event.data?.object?.metadata?.charge_id;
-    if (event.type === "checkout.session.completed" && chargeId)
-      markChargePaid(db, chargeId);
+    // boleto e outros meios assíncronos concluem o checkout ainda "unpaid"
+    const paid =
+      event.type === "checkout.session.async_payment_succeeded" ||
+      (event.type === "checkout.session.completed" &&
+        event.data?.object?.payment_status === "paid");
+    if (paid && chargeId) markChargePaid(db, chargeId);
     return c.json({ ok: true });
   });
 
