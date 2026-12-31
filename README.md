@@ -76,7 +76,7 @@ Copy `.env.example`. In production:
 | `PORT`, `DATABASE_PATH`, `APP_URL` | Port, SQLite file (persistent disk) and public URL for recovery links |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Password recovery and reminders |
 | `PIX_KEY`, `PIX_CITY` | Plan billing via Pix |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe (`/api/webhooks/stripe`) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe (`/api/webhooks/stripe`; subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`) |
 | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | Mercado Pago (`/api/webhooks/mercadopago`) |
 
 Without SMTP or a provider configured, the operation answers with a clear error; there is no fake mode.

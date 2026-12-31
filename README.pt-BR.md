@@ -76,7 +76,7 @@ Copie `.env.example`. Em produção:
 | `PORT`, `DATABASE_PATH`, `APP_URL` | Porta, arquivo SQLite (disco persistente) e URL pública dos links de recuperação |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Recuperação de senha e lembretes |
 | `PIX_KEY`, `PIX_CITY` | Cobrança do plano por Pix |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe (`/api/webhooks/stripe`) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe (`/api/webhooks/stripe`; assine os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`) |
 | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | Mercado Pago (`/api/webhooks/mercadopago`) |
 
 Sem SMTP ou provedor configurado, a operação responde com erro claro; não existe modo de mentira.
